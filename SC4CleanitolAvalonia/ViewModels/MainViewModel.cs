@@ -390,7 +390,7 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IFolder
         [RelayCommand]
         public void OpenPackageInSc4pac() {
             //A package link looks like: sc4pac:///package?pkg=b62%3Asafeway-60s-retro-grocery
-            string uri = "sc4pac:///package?pkgInfo=" + HttpUtility.UrlEncode(ScriptName);
+            string uri = "sc4pac:///package?pkg=" + HttpUtility.UrlEncode(ScriptName);
             try {
                 OpenUrl(uri);
             }
