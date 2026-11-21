@@ -11,10 +11,6 @@ namespace SC4CleanitolAvalonia.Services;
 internal class CleanitolService: ICleanitolService {
     private readonly CleanitolEngine _engine = new();
 
-    public CleanitolEngine.ScanResult? ScanResult;
-
-    public CleanitolEngine.RunResult? RunResult;
-
     ///<inheritdoc/>
     public void Configure(List<string> pluginFolders, string outputDirectory) {
         _engine.PluginFolders = pluginFolders;

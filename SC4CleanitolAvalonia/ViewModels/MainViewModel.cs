@@ -7,6 +7,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Web;
+using Avalonia.Data;
 using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -281,43 +282,107 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IFolder
 
 
 
-    public partial class ScriptResult(string scriptName, List<Finding> findings) {
+
+
+    /// <summary>
+    /// Maps a plugin file to the same relative location under the backup folder, or null if it is not under a plugins folder or no backup folder is set.
+    /// </summary>
+    private string? GetBackupPath(string file) {
+        if (string.IsNullOrWhiteSpace(OutputPath)) {
+            return null;
+        }
+        foreach (string root in new[] { UserPluginsPath, SystemPluginsPath }) {
+            if (string.IsNullOrWhiteSpace(root)) {
+                continue;
+            }
+            string relative = Path.GetRelativePath(root, file);
+            if (!relative.StartsWith("..") && !Path.IsPathRooted(relative)) {
+                return Path.Combine(OutputPath, relative);
+            }
+        }
+        return null;
+    }
+
+    [RelayCommand]
+    public void CleanUpFiles(ScriptResult result) {
+        bool allMoved = true;
+        foreach (var finding in result.Findings) {
+            if (finding.RuleType == ScriptRule.Type.Removal && finding.MatchingFile is not null) {
+                string? destination = GetBackupPath(finding.MatchingFile);
+                if (destination is null) {
+                    allMoved = false;
+                    continue;
+                }
+                if (!File.Exists(finding.MatchingFile)) {
+                    continue;
+                }
+
+                Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
+                if (File.Exists(destination)) {
+                    string dir = Path.GetDirectoryName(destination)!;
+                    string name = Path.GetFileNameWithoutExtension(destination);
+                    string ext = Path.GetExtension(destination);
+                    int i = 1;
+                    while (File.Exists(destination)) {
+                        destination = Path.Combine(dir, $"{name} ({i++}){ext}");
+                    }
+                }
+                File.Move(finding.MatchingFile, destination);
+            }
+        }
+
+        if (allMoved) {
+            Results.Remove(result);
+            OnPropertyChanged(nameof(FilesToRemoveCount));
+        }
+    }
+
+
+    public partial class ScriptResult {
         //sc4pac regexes: https://github.com/memo33/sc4pac-actions/blob/main/src/lint.py#L256C38-L256C62
         [GeneratedRegex(@"^[a-z0-9]+(?:-[a-z0-9]+)*$")]
         private static partial Regex Sc4pacPackageRegex();
 
+        public ScriptResult(string scriptName, List<Finding> findings, Func<string, string?>? getDestination = null) {
+            ScriptName = scriptName;
+            Findings = findings;
+            IssueCount = findings.Count(i => i.Severity >= FindingSeverity.Warning);
+            IssueCountLabel = $"({IssueCount} files)";
+            HasFindings = IssueCount > 0;
+            FilesToRemoveCount = findings.Count(f => f.Severity >= FindingSeverity.Warning && f.RuleType == ScriptRule.Type.Removal);
+            IsSc4pacPackage = Sc4pacPackageRegex().IsMatch(scriptName);
+            FindingDisplayItems = findings.Select(f => new FindingDisplayItem(f)).ToList();
+        }
+
         /// <summary>
         /// Name of script run - either the Cleanitol file name or a sc4pac package.
         /// </summary>
-        public string ScriptName { get; } = scriptName;
+        public string ScriptName { get; }
         /// <summary>
-        /// Number of findings at warning level or higher.
+        /// All findings resulting from the executed script.
         /// </summary>
-        public int FindingCount { get; } = findings.Count(i => i.Severity >= FindingSeverity.Warning);
-        public string FindingCountLabel => $"({FindingCount} files)";
+        public List<Finding> Findings { get; }
         /// <summary>
-        /// Items that don't have any results are not shown in the window.
+        /// Number of findings at warning level or higher. These indicate an action needs to be taken.
         /// </summary>
-        public bool HasFindings => FindingCount > 0;
-
-        public int FilesToRemoveCount => findings.Count(f => f.Severity >= FindingSeverity.Warning && f.RuleType == ScriptRule.Type.Removal);
+        public int IssueCount { get; }
+        public string IssueCountLabel { get; }
         /// <summary>
-        /// Gets a value indicating whether the script name is in sc4pac package format of <c>group:name</c>.
+        /// Results that don't have any results are not shown in the window.
         /// </summary>
-        public bool IsSc4pacPackage {
-            get {
-                return Sc4pacPackageRegex().IsMatch(ScriptName);
-            }
-        }
-        public List<FindingDisplayItem> FindingDisplayItems {
-            get {
-                var items = new List<FindingDisplayItem>();
-                foreach (var item in findings) {
-                    items.Add(new FindingDisplayItem(item));
-                }
-                return items;
-            }
-        }
+        public bool HasFindings { get; }
+        /// <summary>
+        /// Count of files found for removal.
+        /// </summary>
+        public int FilesToRemoveCount { get; }
+        /// <summary>
+        /// Returns whether the script name is in sc4pac package format of <c>group:name</c>.
+        /// </summary>
+        public bool IsSc4pacPackage { get; }
+        /// <summary>
+        /// List of <see cref="Finding"/> containing extra properties for use in the UI.
+        /// </summary>
+        public List<FindingDisplayItem> FindingDisplayItems { get; }
 
         /// <summary>
         /// Opens the current package in sc4pac using a package URI built from the URL-encoded script name.
@@ -332,11 +397,6 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IFolder
             catch (Exception) {
                 throw;
             }
-        }
-
-        [RelayCommand]
-        public void CleanUpFiles() {
-
         }
 
         /// <summary>
