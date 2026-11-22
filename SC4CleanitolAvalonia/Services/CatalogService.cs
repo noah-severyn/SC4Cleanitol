@@ -31,7 +31,7 @@ namespace SC4CleanitolAvalonia.Services {
                     using JsonDocument doc = await JsonDocument.ParseAsync(stream, cancellationToken: cts.Token);
                     JsonElement root = doc.RootElement;
                     JsonElement entry = root.ValueKind == JsonValueKind.Array ? root[0] : root;
-                    return entry.GetProperty("UpdatedOn").GetDateTime();
+                    return entry.GetProperty("UpdatedOn").GetDateTime().ToLocalTime(); //API time is UTC
                 } catch (Exception ex) when (attempt < MaxAttempts && (ex is HttpRequestException || ex is OperationCanceledException || ex is JsonException)) {
                     await Task.Delay(RetryDelayMs);
                 }

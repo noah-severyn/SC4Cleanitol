@@ -131,11 +131,11 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IFolder
 
             string message = missing
                 ? "The Catalog database has not been downloaded yet. Download it now?"
-                : $"A newer Catalog database is available (updated {latest:g}). Download it now?";
+                : $"A newer Catalog database is available (updated {latest}). Download it now?";
             var result = await dialogService.ShowMessageBoxAsync("Catalog Update", message, Icon.Question);
             if (result == ButtonResult.Yes) {
                 await catalogService.DownloadAsync();
-                config.CatalogLastChecked = latest;
+                config.CatalogLastChecked = DateTime.Now;
                 await configService.SaveAsync(config);
             }
         } catch (Exception ex) {
@@ -370,7 +370,7 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IFolder
         [GeneratedRegex(@"^[a-z0-9]+(?:-[a-z0-9]+)*$")]
         private static partial Regex Sc4pacPackageRegex();
 
-        public ScriptResult(string scriptName, List<Finding> findings, Func<string, string?>? getDestination = null) {
+        public ScriptResult(string scriptName, List<Finding> findings) {
             ScriptName = scriptName;
             Findings = findings;
             IssueCount = findings.Count(i => i.Severity >= FindingSeverity.Warning);
