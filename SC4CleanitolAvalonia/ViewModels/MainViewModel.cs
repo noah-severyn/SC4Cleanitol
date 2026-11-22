@@ -7,6 +7,8 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Web;
+using Avalonia;
+using Avalonia.Controls.Notifications;
 using Avalonia.Data;
 using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -14,6 +16,7 @@ using CommunityToolkit.Mvvm.Input;
 using MsBox.Avalonia.Enums;
 using SC4CleanitolAvalonia.Models;
 using SC4CleanitolAvalonia.Services;
+using SC4CleanitolAvalonia.Views;
 using SC4CleanitolEngine;
 using static SC4CleanitolEngine.CleanitolEngine;
 
@@ -129,17 +132,15 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IFolder
                 return;
             }
 
-            string message = missing
-                ? "The Catalog database has not been downloaded yet. Download it now?"
-                : $"A newer Catalog database is available (updated {latest}). Download it now?";
-            var result = await dialogService.ShowMessageBoxAsync("Catalog Update", message, Icon.Question);
-            if (result == ButtonResult.Yes) {
+            var shouldDownload = await dialogService.ShowDbUpdateDialogAsync(missing, config.CatalogLastChecked, latest);
+            if (shouldDownload) {
                 await catalogService.DownloadAsync();
                 config.CatalogLastChecked = DateTime.Now;
                 await configService.SaveAsync(config);
+                dialogService.ShowNotification("Catalog Downloaded", "The catalog database was downloaded successfully.", NotificationType.Success);
             }
         } catch (Exception ex) {
-            await dialogService.ShowMessageBoxAsync("Catalog Update Failed", $"Could not check or download the Catalog: {ex.Message}", Icon.Error);
+            dialogService.ShowNotification("Catalog Download Failed", $"Could not check or download the Catalog: {ex.Message}", NotificationType.Error);
         }
     }
 
