@@ -19,12 +19,12 @@ using static SC4CleanitolEngine.CleanitolEngine;
 
 namespace SC4CleanitolAvalonia.ViewModels;
 
-internal partial class MainViewModel(ICleanitolService cleanitolService, IFolderPickerService folderPickerService, IDialogService dialogService, IConfigService configService, UserConfig config, IChecksumService checksumService) : ObservableObject {
+internal partial class MainViewModel(ICleanitolService cleanitolService, IFolderPickerService folderPickerService, IDialogService dialogService, IConfigService configService, UserConfig config, IChecksumService checksumService, ICatalogService catalogService) : ObservableObject {
 
     /// <summary>
     /// Parameterless constructor used only by the XAML previewer (<c>Design.DataContext</c>). Not used at runtime.
     /// </summary>
-    public MainViewModel() : this(null!, null!, null!, null!, new UserConfig(), null!) {
+    public MainViewModel() : this(null!, null!, null!, null!, new UserConfig(), null!, null!) {
         LastScanned = "Last scan: " + DateTime.Now.ToString();
 
         foreach (var result in DesignData.ScriptResults) {
@@ -57,9 +57,9 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IFolder
     }
 
     [ObservableProperty]
-    private bool _checkSc4pacDuplicates = config.CheckSc4pacDuplicates;
-    partial void OnCheckSc4pacDuplicatesChanged(bool value) {
-        config.CheckSc4pacDuplicates = value;
+    private bool _checkForCatalogUpdates = config.CheckForCatalogUpdates;
+    partial void OnCheckForCatalogUpdatesChanged(bool value) {
+        config.CheckForCatalogUpdates = value;
     }
 
     [ObservableProperty]
@@ -113,6 +113,35 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IFolder
     public partial ObservableCollection<ScriptResult> Results { get; set; } = [];
 
     public int FilesToRemoveCount => Results.Sum(r => r.FilesToRemoveCount);
+
+    /// <summary>
+    /// Checks for a newer Catalog database (if enabled) and offers to download it. <see cref="UserConfig.CatalogLastChecked"/> stores the update date of the catalog last downloaded.
+    /// </summary>
+    public async Task CheckForCatalogUpdateAsync() {
+        if (!CheckForCatalogUpdates) {
+            return;
+        }
+
+        try {
+            DateTime latest = await catalogService.GetLastUpdateAsync();
+            bool missing = !File.Exists(CatalogService.DatabasePath);
+            if (!missing && latest <= config.CatalogLastChecked) {
+                return;
+            }
+
+            string message = missing
+                ? "The Catalog database has not been downloaded yet. Download it now?"
+                : $"A newer Catalog database is available (updated {latest:g}). Download it now?";
+            var result = await dialogService.ShowMessageBoxAsync("Catalog Update", message, Icon.Question);
+            if (result == ButtonResult.Yes) {
+                await catalogService.DownloadAsync();
+                config.CatalogLastChecked = latest;
+                await configService.SaveAsync(config);
+            }
+        } catch (Exception ex) {
+            await dialogService.ShowMessageBoxAsync("Catalog Update Failed", $"Could not check or download the Catalog: {ex.Message}", Icon.Error);
+        }
+    }
 
     [RelayCommand]
     private void OpenOutputFolder() {
@@ -227,9 +256,7 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IFolder
 
         ScanResults = await cleanitolService.ScanAsync(progress);
 
-        if (config.CheckSc4pacDuplicates) {
-            await CheckForSc4pacDuplicates(foldersToScan);
-        }
+        await CheckForSc4pacDuplicates(foldersToScan);
     }
 
     /// <summary>

@@ -27,8 +27,11 @@ public partial class App : Application {
         var cln = new CleanitolService();
         var ds = new DialogService(mw);
         var chk = new ChecksumService();
-        DataContext = new MainViewModel(cln, fps, ds, cfg, config, chk);
-        mw.DataContext = new MainViewModel(cln, fps, ds, cfg, config, chk);
+        var cat = new CatalogService();
+        DataContext = new MainViewModel(cln, fps, ds, cfg, config, chk, cat);
+        var vm = new MainViewModel(cln, fps, ds, cfg, config, chk, cat);
+        mw.DataContext = vm;
+        mw.Opened += async (_, _) => await vm.CheckForCatalogUpdateAsync();
 
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop) {
             desktop.MainWindow = mw;

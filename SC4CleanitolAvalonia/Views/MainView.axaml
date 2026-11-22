@@ -98,9 +98,9 @@
 					Text="{Binding AdditionalFoldersText}"
 					TextWrapping="NoWrap" />
 
-				<CheckBox x:Name="CheckSc4pacDuplicates"
-					Content="Check for duplicates with packages installed from sc4pac."
-					IsChecked="{Binding CheckSc4pacDuplicates}" />
+				<CheckBox x:Name="CheckForCatalogUpdates"
+					Content="Check for SC4 Prop Texture Catalog database updates on application startup. Used to identify files contained in sc4pac packages."
+					IsChecked="{Binding CheckForCatalogUpdates}" />
 			</StackPanel>
 		</Expander>
 

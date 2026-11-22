@@ -54,6 +54,8 @@ public class ConfigService : IConfigService {
             config.OutputPath = pluginsBackup;
         }
 
+        config.CheckForCatalogUpdates = true;
+
         return config;
     }
 }
