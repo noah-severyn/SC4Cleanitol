@@ -115,6 +115,9 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IFolder
     [ObservableProperty]
     public partial ObservableCollection<ScriptResult> Results { get; set; } = [];
 
+    [ObservableProperty]
+    public partial ObservableCollection<ScriptResult> MigrationResults { get; set; } = [];
+
     public int FilesToRemoveCount => Results.Sum(r => r.FilesToRemoveCount);
 
     /// <summary>
@@ -216,12 +219,6 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IFolder
         return invalidFolders;
     }
 
-    private bool AllPathsValid() {
-        return ValidateFolderPaths().Count == 0;
-    }
-
-
-
 
     //[RelayCommand(CanExecute = nameof(AllPathsValid))]
     [RelayCommand]
@@ -258,6 +255,8 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IFolder
         ScanResults = await cleanitolService.ScanAsync(progress);
 
         await CheckForSc4pacDuplicates(foldersToScan);
+
+        FindPackages();
     }
 
     /// <summary>
@@ -362,6 +361,28 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IFolder
         if (allMoved) {
             Results.Remove(result);
             OnPropertyChanged(nameof(FilesToRemoveCount));
+        }
+    }
+
+
+    [RelayCommand]
+    public async void FindPackages() {
+        if (ScanResults is null) {
+            throw new InvalidOperationException("ScanResults is null. Please run a scan first.");
+        }
+
+        //FilePath, FileName, PackageName
+        var files = ScanResults.ScannedFiles.Where(kv => !CleanitolEngine.IsSc4pacFile(kv.Key)).ToDictionary(kv => kv.Key, kv => kv.Value);
+        var results = await CatalogService.QueryAsync(files);
+        var pkgs = results.Where(r => r.PackageName is not null).GroupBy(r => r.PackageName!).ToList();
+        foreach (var pkg in pkgs) {
+            //pkg.Key = package id, pkg = its QueryResults
+            var findings = new List<Finding>();
+            foreach (var val in pkg) {
+                findings.Add(new Finding() { Severity = FindingSeverity.Warning, RuleType = ScriptRule.Type.Removal, Script = pkg.Key, Item = val.FileName, MatchingFile = val.FilePath, Message = $"was found in {val.FilePath}" });
+            }
+
+            MigrationResults.Add(new ScriptResult(pkg.Key, findings));
         }
     }
 
