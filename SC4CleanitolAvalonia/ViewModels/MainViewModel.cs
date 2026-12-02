@@ -366,13 +366,23 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IFolder
 
 
     [RelayCommand]
-    public async void FindPackages() {
+    public async Task FindPackages() {
         if (ScanResults is null) {
             throw new InvalidOperationException("ScanResults is null. Please run a scan first.");
         }
 
-        //FilePath, FileName, PackageName
-        var files = ScanResults.ScannedFiles.Where(kv => !CleanitolEngine.IsSc4pacFile(kv.Key)).ToDictionary(kv => kv.Key, kv => kv.Value);
+        MigrationResults.Clear();
+
+        //Flag files that show up already as a duplicate to an existing sc4pac package to omit them from the migration results.
+        var flaggedPaths = Results
+            .SelectMany(result => result.Findings)
+            .Where(finding => finding.MatchingFile is not null)
+            .Select(finding => finding.MatchingFile!)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var files = ScanResults.ScannedFiles
+            .Where(kv => !IsSc4pacFile(kv.Key) && !flaggedPaths.Contains(kv.Key))
+            .ToDictionary(kv => kv.Key, kv => kv.Value);
+
         var results = await CatalogService.QueryAsync(files);
         var pkgs = results.Where(r => r.PackageName is not null).GroupBy(r => r.PackageName!).ToList();
         foreach (var pkg in pkgs) {
