@@ -173,7 +173,7 @@
 				VerticalScrollBarVisibility="Auto">
 				<StackPanel Orientation="Vertical" Spacing="4">
 					<TextBlock TextWrapping="Wrap"
-							   Text="These files were installed manually and can be migrated to a sc4pac package.">
+							   Text="These files were installed manually and can be migrated to a sc4pac package. Remove the files then either install packages one at a time using the sc4pac link, or update your sc4pac plugins configuration directly.">
 					</TextBlock>
 					<ItemsControl ItemsSource="{Binding MigrationResults}">
 						<ItemsControl.ItemTemplate>

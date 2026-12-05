@@ -8,6 +8,7 @@ using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Web;
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Controls.Notifications;
 using Avalonia.Data;
 using Avalonia.Media;
@@ -22,12 +23,12 @@ using static SC4CleanitolEngine.CleanitolEngine;
 
 namespace SC4CleanitolAvalonia.ViewModels;
 
-internal partial class MainViewModel(ICleanitolService cleanitolService, IFolderPickerService folderPickerService, IDialogService dialogService, IConfigService configService, UserConfig config, IChecksumService checksumService, ICatalogService catalogService) : ObservableObject {
+internal partial class MainViewModel(ICleanitolService cleanitolService, IFolderPickerService folderPickerService, IDialogService dialogService, IConfigService configService, UserConfig config, IChecksumService checksumService, ICatalogService catalogService, ISc4pacService sc4pacService) : ObservableObject {
 
     /// <summary>
     /// Parameterless constructor used only by the XAML previewer (<c>Design.DataContext</c>). Not used at runtime.
     /// </summary>
-    public MainViewModel() : this(null!, null!, null!, null!, new UserConfig(), null!, null!) {
+    public MainViewModel() : this(null!, null!, null!, null!, new UserConfig(), null!, null!, null!) {
         LastScanned = "Last scan: " + DateTime.Now.ToString();
 
         foreach (var result in DesignData.ScriptResults) {
@@ -199,28 +200,6 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IFolder
     }
 
 
-    private List<string> ValidateFolderPaths() {
-        List<string> invalidFolders = [];
-        if (!Directory.Exists(config.UserPluginsPath)) {
-            invalidFolders.Add(config.UserPluginsPath);
-        }
-        if (!Directory.Exists(config.SystemPluginsPath)) {
-            invalidFolders.Add(config.SystemPluginsPath);
-        }
-        if (!Directory.Exists(config.OutputPath)) {
-            invalidFolders.Add(config.OutputPath);
-        }
-        foreach (var folder in config.AdditionalFolders) {
-            if (!Directory.Exists(folder)) {
-                invalidFolders.Add(folder);
-            }
-            
-        }
-        return invalidFolders;
-    }
-
-
-    //[RelayCommand(CanExecute = nameof(AllPathsValid))]
     [RelayCommand]
     private async Task ScanPlugins() {
         var invalidFolders = ValidateFolderPaths();
@@ -254,15 +233,43 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IFolder
 
         ScanResults = await cleanitolService.ScanAsync(progress);
 
-        await CheckForSc4pacDuplicates(foldersToScan);
+        await FindSc4pacDuplicates(foldersToScan);
 
-        FindPackages();
+        await FindFilesToMigrate();
     }
 
     /// <summary>
-    /// Since the Cleanitol Engine can now execute a collection of rules as if they were a script, treat the files in an sc4pac package folder as a Cleanitol script where every file contained inside should be targeted for removal if found elsewhere.
+    /// Validate whether folder paths set in the <see cref="UserConfig"/> exist.
     /// </summary>
-    async private Task CheckForSc4pacDuplicates(List<string> foldersToScan) {
+    /// <returns>A list of paths to folders that do not exist.</returns>
+    private List<string> ValidateFolderPaths() {
+        List<string> invalidFolders = [];
+        if (!Directory.Exists(config.UserPluginsPath)) {
+            invalidFolders.Add(config.UserPluginsPath);
+        }
+        if (!Directory.Exists(config.SystemPluginsPath)) {
+            invalidFolders.Add(config.SystemPluginsPath);
+        }
+        if (!Directory.Exists(config.OutputPath)) {
+            invalidFolders.Add(config.OutputPath);
+        }
+        foreach (var folder in config.AdditionalFolders) {
+            if (!Directory.Exists(folder)) {
+                invalidFolders.Add(folder);
+            }
+
+        }
+        return invalidFolders;
+    }
+
+
+
+    /// <summary>
+    /// Find files that are duplicated with an installed sc4pac package.
+    /// </summary>
+    /// <param name="foldersToScan">List of folders to scan for sc4pac packages.</param>
+    /// <remarks>The Cleanitol Engine can execute a collection of rules as if they were a script, so treat the set of files in an sc4pac package folder as a distinct Cleanitol script.</remarks>
+    async private Task FindSc4pacDuplicates(List<string> foldersToScan) {
         Results.Clear();
         OnPropertyChanged(nameof(FilesToRemoveCount));
 
@@ -309,27 +316,6 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IFolder
 
 
 
-
-
-    /// <summary>
-    /// Maps a plugin file to the same relative location under the backup folder, or null if it is not under a plugins folder or no backup folder is set.
-    /// </summary>
-    private string? GetBackupPath(string file) {
-        if (string.IsNullOrWhiteSpace(OutputPath)) {
-            return null;
-        }
-        foreach (string root in new[] { UserPluginsPath, SystemPluginsPath }) {
-            if (string.IsNullOrWhiteSpace(root)) {
-                continue;
-            }
-            string relative = Path.GetRelativePath(root, file);
-            if (!relative.StartsWith("..") && !Path.IsPathRooted(relative)) {
-                return Path.Combine(OutputPath, relative);
-            }
-        }
-        return null;
-    }
-
     [RelayCommand]
     public void CleanUpFiles(ScriptResult result) {
         bool allMoved = true;
@@ -364,9 +350,33 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IFolder
         }
     }
 
+    /// <summary>
+    /// Maps a plugin file to the same relative location under the backup folder, or null if it is not under a plugins folder or no backup folder is set.
+    /// </summary>
+    private string? GetBackupPath(string file) {
+        if (string.IsNullOrWhiteSpace(OutputPath)) {
+            return null;
+        }
+        foreach (string root in new[] { UserPluginsPath, SystemPluginsPath }) {
+            if (string.IsNullOrWhiteSpace(root)) {
+                continue;
+            }
+            string relative = Path.GetRelativePath(root, file);
+            if (!relative.StartsWith("..") && !Path.IsPathRooted(relative)) {
+                return Path.Combine(OutputPath, relative);
+            }
+        }
+        return null;
+    }
 
-    [RelayCommand]
-    public async Task FindPackages() {
+
+
+    /// <summary>
+    /// Finds scanned files that are not already represented by an sc4pac package.
+    /// </summary>
+    /// <remarks>Results already returned as duplicating an existing package are excluded.</remarks>
+    /// <exception cref="InvalidOperationException">Thrown when <c>ScanResults</c> is <see langword="null"/>.</exception>
+    public async Task FindFilesToMigrate() {
         if (ScanResults is null) {
             throw new InvalidOperationException("ScanResults is null. Please run a scan first.");
         }
