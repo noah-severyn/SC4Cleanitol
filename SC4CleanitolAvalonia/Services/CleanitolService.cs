@@ -12,9 +12,9 @@ internal class CleanitolService: ICleanitolService {
     private readonly CleanitolEngine _engine = new();
 
     ///<inheritdoc/>
-    public void Configure(List<string> pluginFolders, string outputDirectory) {
+    public void Configure(List<string> pluginFolders, string backupFolder) {
         _engine.PluginFolders = pluginFolders;
-        _engine.OutputDirectory = outputDirectory;
+        _engine.BackupFolder = backupFolder;
     }
 
     ///<inheritdoc/>

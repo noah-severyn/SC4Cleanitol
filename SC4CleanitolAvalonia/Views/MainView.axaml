@@ -66,18 +66,18 @@
 					</Button>
 				</Grid>
 
-				<Label Content="Cleanitol output path. Location where files are moved to." />
+				<Label Content="Cleanitol backup path. Location where files are moved to." />
 				<Grid
 					Margin="0,0,0,10"
 					ColumnDefinitions="*,Auto"
 					ColumnSpacing="10">
-					<TextBox x:Name="OutputPath"
+					<TextBox x:Name="BackupPath"
 						Grid.Column="0"
 						FontFamily="Consolas, Courier New, monospace"
-						Text="{Binding OutputPath}" />
-					<Button x:Name="ChooseOutputPath"
+						Text="{Binding BackupPath}" />
+					<Button x:Name="ChooseBackupPath"
 						Grid.Column="1"
-						Command="{Binding ChooseOutputFolderCommand}"
+						Command="{Binding ChooseBackupFolderCommand}"
 						ToolTip.Tip="Choose folder">
 						<StackPanel Orientation="Horizontal">
 							<Label Classes="icon" Content="&#xe258;" />
@@ -138,9 +138,9 @@
 						<InlineUIContainer>
 							<Button
 								Classes="link"
-								Command="{Binding OpenOutputFolderCommand}"
+								Command="{Binding OpenBackupFolderCommand}"
 								ToolTip.Tip="Open folder">
-								<TextBlock Text="{Binding OutputPath}" />
+								<TextBlock Text="{Binding BackupPath}" />
 							</Button>
 						</InlineUIContainer>
 						<Run Text=", preserving the folder structure. To undo these changes, copy these files back into Plugins." />

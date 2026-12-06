@@ -43,8 +43,8 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IFolder
     public partial string SystemPluginsPath { get; set; } = config.SystemPluginsPath;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(config.OutputPath))]
-    public partial string OutputPath { get; set; } = config.OutputPath;
+    [NotifyPropertyChangedFor(nameof(config.BackupPath))]
+    public partial string BackupPath { get; set; } = config.BackupPath;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(config.CheckForCatalogUpdates))]
@@ -158,23 +158,23 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IFolder
     }
 
     /// <summary>
-    /// Opens a folder picker and set <see cref="OutputPath"/>
+    /// Opens a folder picker and set <see cref="BackupPath"/>
     /// </summary>
     [RelayCommand]
-    private async Task ChooseOutputFolder() {
+    private async Task ChooseBackupFolder() {
         var folder = await folderPickerService.PickFolderAsync();
         if (folder != null) {
-            OutputPath = folder.Path.LocalPath;
+            BackupPath = folder.Path.LocalPath;
         }
     }
 
     /// <summary>
-    /// Opens <see cref="OutputPath"/> in the default folder explorer. Does nothing if the folder does not exist.
+    /// Opens <see cref="BackupPath"/> in the default folder explorer. Does nothing if the folder does not exist.
     /// </summary>
     [RelayCommand]
-    private void OpenOutputFolder() {
-        if (Directory.Exists(OutputPath)) {
-            OpenUrl(OutputPath);
+    private void OpenBackupFolder() {
+        if (Directory.Exists(BackupPath)) {
+            OpenUrl(BackupPath);
         }
     }
 
@@ -203,7 +203,7 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IFolder
         var foldersToScan = new List<string> { config.UserPluginsPath, config.SystemPluginsPath };
         foldersToScan.AddRange(config.AdditionalFolders);
 
-        cleanitolService.Configure(foldersToScan, OutputPath);
+        cleanitolService.Configure(foldersToScan, BackupPath);
         var progress = new Progress<CleanitolProgress>(p => {
             FilesProcessed = p.FilesProcessed;
             FilesTotal = p.FilesTotal;
@@ -228,8 +228,8 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IFolder
         if (!Directory.Exists(config.SystemPluginsPath)) {
             invalidFolders.Add(config.SystemPluginsPath);
         }
-        if (!Directory.Exists(config.OutputPath)) {
-            invalidFolders.Add(config.OutputPath);
+        if (!Directory.Exists(config.BackupPath)) {
+            invalidFolders.Add(config.BackupPath);
         }
         foreach (var folder in config.AdditionalFolders) {
             if (!Directory.Exists(folder)) {
@@ -376,7 +376,7 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IFolder
     /// Maps a plugin file to the same relative location under the backup folder, or null if it is not under a plugins folder or no backup folder is set.
     /// </summary>
     private string? GetBackupPath(string file) {
-        if (string.IsNullOrWhiteSpace(OutputPath)) {
+        if (string.IsNullOrWhiteSpace(BackupPath)) {
             return null;
         }
         foreach (string root in new[] { UserPluginsPath, SystemPluginsPath }) {
@@ -385,7 +385,7 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IFolder
             }
             string relative = Path.GetRelativePath(root, file);
             if (!relative.StartsWith("..") && !Path.IsPathRooted(relative)) {
-                return Path.Combine(OutputPath, relative);
+                return Path.Combine(BackupPath, relative);
             }
         }
         return null;

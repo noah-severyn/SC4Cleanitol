@@ -5,11 +5,11 @@ namespace SC4CleanitolEngine {
     /// </summary>
     public interface ICleanitolService {
         /// <summary>
-        /// Configure the engine with the folders to scan and the output directory.
+        /// Configure the engine with the folders to scan and the backup folder.
         /// </summary>
         /// <param name="pluginFolders">One or more folder paths to scan.</param>
-        /// <param name="outputDirectory">Directory path where output is written and files are moved to.</param>
-        void Configure(List<string> pluginFolders, string outputDirectory);
+        /// <param name="backupFolder">Location where files are moved to.</param>
+        void Configure(List<string> pluginFolders, string backupFolder);
 
         /// <summary>
         /// Parse the specified folders to generate an internal index of files and optionally, TGIs. Required before any other actions may be taken.

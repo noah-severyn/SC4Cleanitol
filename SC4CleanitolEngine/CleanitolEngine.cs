@@ -123,9 +123,9 @@ namespace SC4CleanitolEngine {
         
 
         /// <summary>
-        /// Location files will be removed to and the output summary will be saved to.
+        /// Files targeted for removal will be moved to this location.
         /// </summary>
-        public string OutputDirectory { get; set; } = string.Empty;
+        public string BackupFolder { get; set; } = string.Empty;
         /// <summary>
         /// A list of folders to scan, which may include user plugins, system plugins, and/or additional folders.
         /// </summary>
@@ -388,7 +388,7 @@ namespace SC4CleanitolEngine {
                     RuleType = ScriptRule.Type.Dependency,
                     Script = scriptName,
                     Item = rule,
-                    Message = " is an unchecked dependency (no outputPath provided). Validate manually. Download at: #url#",
+                    Message = " is an unchecked dependency (no backup folder provided). Validate manually. Download at: #url#",
                     Link = new Link() { Name = dr.LinkName, Path = dr.LinkUrl },
                 };
             }
@@ -557,7 +557,7 @@ namespace SC4CleanitolEngine {
         /// <param name="fileType">Export file type. Default is <see cref="ExportType.Csv"/>.</param>
         /// <returns>The full path of the created export file.</returns>
         public string ExportTGIs(ScanResult result, ExportType fileType = ExportType.Csv) {
-            string outputPath = Path.Combine(OutputDirectory, "ScannedTGIs " + DateTime.Now.ToString("yyyy-MM-dd_HHmmss"), fileType == ExportType.Csv ? ".csv" : ".db");
+            string outputPath = Path.Combine(BackupFolder, "ScannedTGIs " + DateTime.Now.ToString("yyyy-MM-dd_HHmmss"), fileType == ExportType.Csv ? ".csv" : ".db");
 
             if (fileType == ExportType.Csv) {
                 StringBuilder list = new StringBuilder("File,Type,Group,Instance,\r\n");

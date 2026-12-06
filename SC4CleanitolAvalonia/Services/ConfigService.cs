@@ -9,7 +9,7 @@ namespace SC4CleanitolAvalonia.Services;
 /// <summary>
 /// Provides methods to load and save user configuration settings.
 /// </summary>
-/// <remarks>Configuration is saved in <c>%AppData%\SC4Cleanitol\config.json</c>. Loading applies default user plugin and output folders when values are missing.</remarks>
+/// <remarks>Configuration is saved in <c>%AppData%\SC4Cleanitol\config.json</c>. Loading applies default user plugin and backup folders when values are missing.</remarks>
 public class ConfigService : IConfigService {
     private static readonly string configPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SC4Cleanitol", "config.json");
     private static readonly string userPlugins = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "SimCity 4", "Plugins");
@@ -50,8 +50,8 @@ public class ConfigService : IConfigService {
             config.UserPluginsPath = userPlugins;
         }
 
-        if (string.IsNullOrWhiteSpace(config.OutputPath)) {
-            config.OutputPath = pluginsBackup;
+        if (string.IsNullOrWhiteSpace(config.BackupPath)) {
+            config.BackupPath = pluginsBackup;
         }
 
         config.CheckForCatalogUpdates = true;
