@@ -7,17 +7,17 @@ namespace SC4CleanitolEngine {
         /// <summary>
         /// Configure the engine with the folders to scan and the backup folder.
         /// </summary>
-        /// <param name="pluginFolders">One or more folder paths to scan.</param>
-        /// <param name="backupFolder">Location where files are moved to.</param>
+        /// <param name="pluginFolders">A list of folders to scan, which may include user plugins, system plugins, and/or additional folders.</param>
+        /// <param name="backupFolder">Files targeted for removal will be moved to this location.</param>
         void Configure(List<string> pluginFolders, string backupFolder);
 
         /// <summary>
         /// Parse the specified folders to generate an internal index of files and optionally, TGIs. Required before any other actions may be taken.
         /// </summary>
         /// <param name="progress">Progress status of the scan.</param>
-        /// <param name="parseTGIs">Parse the TGIs out of each file found in <see cref="CleanitolEngine.PluginFolders"/>. If <see langword="false"/> (the default value), only files are scanned.</param>
+        /// <param name="parseTGIs">Optionally parse the TGIs out of each file found in the specified folders. If <see langword="false"/> (the default value), only files are scanned.</param>
         /// <returns>A task that represents the asynchronous scan operation.</returns>
-        Task<CleanitolEngine.ScanResult> ScanAsync(IProgress<CleanitolEngine.CleanitolProgress>? progress = null, bool parseTGIs = false);
+        Task<ScanResult> ScanAsync(IProgress<CleanitolProgress>? progress = null, bool parseTGIs = false);
 
         /// <summary>
         /// Run the specified script.
@@ -25,8 +25,8 @@ namespace SC4CleanitolEngine {
         /// <remarks>Execution is offloaded by using Task.Run; exceptions are captured in the returned task.</remarks>
         /// <param name="scriptPath">Path of the script to run. May either be a local file path or a GitHub raw url.</param>
         /// <param name="ignoreSc4pac">Ignore files found in an sc4pac folder. Default is <see langword="true"/>.</param>
-        /// <returns>The findings of this run only.</returns>
-        Task<CleanitolEngine.RunResult> RunAsync(string scriptPath, bool ignoreSc4pac = true);
+        /// <returns>A new <see cref="RunResult"/> containing only the findings of this run.</returns>
+        Task<RunResult> RunAsync(string scriptPath, bool ignoreSc4pac = true);
 
         /// <summary>
         /// Process a collection of rules as if they were a script.
@@ -34,7 +34,15 @@ namespace SC4CleanitolEngine {
         /// <param name="scriptName">Name of the script.</param>
         /// <param name="rules">A collection of rules to run.</param>
         /// <param name="ignoreSc4pac">Ignore files found in an sc4pac folder. Default is <see langword="true"/>.</param>
-        /// <returns>The findings of this run only.</returns>
-        Task<CleanitolEngine.RunResult> RunAsync(string scriptName, IEnumerable<string> rules, bool ignoreSc4pac = true);
+        /// <returns>A new <see cref="RunResult"/> containing only the findings of this run.</returns>
+        Task<RunResult> RunAsync(string scriptName, IEnumerable<string> rules, bool ignoreSc4pac = true);
+
+        /// <summary>
+        /// Move the files requested for removal to the configured backup folder and optionally create an html summary document and an undo batch script. 
+        /// </summary>
+        /// <param name="result">The <see cref="RunResult"/> containing the files to remove.</param>
+        /// <param name="createUndoScript">Create an undo batch script which moves the files back to their original location. Default is <see langword="true"/>.</param>
+        /// <param name="createSummaryFile">Create an html summary document describing the script name and which files were removed. Default is <see langword="true"/>.</param>
+        Task RemoveFilesAsync(RunResult result, bool createUndoScript = true, bool createSummaryFile = true);
     }
 }

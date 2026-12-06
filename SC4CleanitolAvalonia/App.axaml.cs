@@ -6,6 +6,7 @@ using SC4CleanitolAvalonia.Models;
 using SC4CleanitolAvalonia.Services;
 using SC4CleanitolAvalonia.ViewModels;
 using SC4CleanitolAvalonia.Views;
+using SC4CleanitolEngine;
 
 namespace SC4CleanitolAvalonia;
 

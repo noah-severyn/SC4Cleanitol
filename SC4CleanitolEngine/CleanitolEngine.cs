@@ -4,146 +4,54 @@ using csDBPF;
 
 namespace SC4CleanitolEngine {
     /// <summary>
+    /// Provides task-based operations for configuring and using the Cleanitol Engine.
+    /// </summary>
+    public sealed class CleanitolService: ICleanitolService {
+        private readonly CleanitolEngine _engine = new();
+        ///<inheritdoc/>
+        public void Configure(List<string> pluginFolders, string backupFolder) {
+            _engine.Configure(pluginFolders, backupFolder);
+        }
+        ///<inheritdoc/>
+        public Task<ScanResult> ScanAsync(IProgress<CleanitolProgress>? progress = null, bool parseTGIs = false) {
+            return Task.Run(() => _engine.Scan(progress, parseTGIs));
+        }
+        ///<inheritdoc/>
+        public Task<RunResult> RunAsync(string scriptPath, bool ignoreSc4pac = true) {
+            return Task.Run(() => _engine.Run(scriptPath, ignoreSc4pac));
+        }
+        ///<inheritdoc/>
+        public Task<RunResult> RunAsync(string scriptName, IEnumerable<string> rules, bool ignoreSc4pac = true) {
+            return Task.Run(() => _engine.Run(scriptName, rules, ignoreSc4pac));
+        }
+    }
+
+
+    /// <summary>
     /// Contains the functions and logic to process Cleanitol rules and operate on a user's plugins folder.
     /// </summary>
-    public class CleanitolEngine {
-
-        /// <summary>
-        /// Stores metrics about the status of the current scan.
-        /// </summary>
-        /// <param name="filesProcessed">Count of files processed so far.</param>
-        /// <param name="filesTotal">Count of all files in the specified plugins folder(s).</param>
-        /// <param name="tgisProcessed">Count of TGIs processed so far.</param>
-        public record class CleanitolProgress(int filesProcessed, int filesTotal, int tgisProcessed) {
-            public int FilesProcessed { get; internal set; } = filesProcessed;
-            public int FilesTotal { get; internal set; } = filesTotal;
-            public int TgisProcessed { get; internal set; } = tgisProcessed;
-        }
-        /// <summary>
-        /// Summary metrics describing the outcome of the Cleanitol scan.
-        /// </summary>
-        public record ScanResult {
-            public ScanResult(Dictionary<string, string> scannedFiles, List<KeyValuePair<string, string>> scannedTgis, List<Finding> findings) {
-                ScannedFiles = scannedFiles;
-                ScannedTGIs = scannedTgis;
-                Findings = findings;
-            }
-
-            /// <summary>
-            /// Files found from the scan. Key = file path, Value = file name.
-            /// </summary>
-            public IReadOnlyDictionary<string, string> ScannedFiles { get; private set; }
-            /// <summary>
-            /// File and TGI pairs discovered during scanning.
-            /// </summary>
-            public IReadOnlyList<KeyValuePair<string, string>> ScannedTGIs { get; private set; }
-            /// <summary>
-            /// Findings identified during the scan.
-            /// </summary>
-            public IReadOnlyList<Finding> Findings { get; private set; } = [];
-        }
-
-        public record RunResult {
-            public RunResult(string scriptName, List<Finding> findings, List<string>? filesToRemove = null) {
-                ScriptName = scriptName;
-                Findings = findings;
-                FilesToRemove = filesToRemove ?? [];
-            }
-
-            /// <summary>
-            /// Gets the Cleanitol script name.
-            /// </summary>
-            public string ScriptName { get; private set; } = string.Empty;
-            /// <summary>
-            /// Findings identified during the run.
-            /// </summary>
-            public IReadOnlyList<Finding> Findings { get; private set; } = [];
-            /// <summary>
-            /// Count of dependencies found during the run.
-            /// </summary>
-            //public int DependenciesFound { get; private set; }
-            /// <summary>
-            /// Count of dependencies missing during the run.
-            /// </summary>
-            //public int DependenciesMissing { get; private set; }
-            /// <summary>
-            /// Count of dependencies skipped during the run.
-            /// </summary>
-            //public int DependenciesSkipped { get; private set; }
-
-            public IReadOnlyList<string> FilesToRemove { get; private set; } = [];
-        }
-
-
-        /// <summary>
-        /// Describes a finding or event as a result of a scan or run.
-        /// </summary>
-        public record Finding {
-            public FindingSeverity Severity { get; internal set; }
-            public ScriptRule.Type? RuleType { get; internal set; }
-            public string Script { get; internal set; } = string.Empty;
-            /// <summary>
-            /// Rule or search item that generated this finding.
-            /// </summary>
-            public string Item { get; internal set; } = string.Empty;
-            /// <summary>
-            /// Full path of the matching file, if found.
-            /// </summary>
-            public string? MatchingFile { get; internal set; }
-            public string Message { get; internal set; } = string.Empty;
-            public Exception? Error { get; internal set; }
-            public Link? Link { get; internal set; }
-        }
-
-        public enum FindingSeverity {
-            /// <summary>
-            /// A comment or heading always shown to the user.
-            /// </summary>
-            Output,
-            /// <summary>
-            /// Describes the evaluation if no action was taken.
-            /// </summary>
-            Info,
-            /// <summary>
-            /// Describes the evaluation of a recommended or important user action.
-            /// </summary>
-            Warning,
-            /// <summary>
-            /// Describes the evaluation of a user action that *must* be taken.
-            /// </summary>
-            Error,
-        }
-
-        public record Link {
-            public string Path { get; internal set; } = string.Empty;
-            public string Name { get; internal set; } = string.Empty;
-        }
-
-
-        
-
-        /// <summary>
-        /// Files targeted for removal will be moved to this location.
-        /// </summary>
-        public string BackupFolder { get; set; } = string.Empty;
-        /// <summary>
-        /// A list of folders to scan, which may include user plugins, system plugins, and/or additional folders.
-        /// </summary>
-        public List<string> PluginFolders { get; set; } = [];
-
+    internal sealed class CleanitolEngine {
+        private string _backupFolder = string.Empty;
+        private List<string> _pluginFolders = [];
         private ScanResult? _scan;
+
+        /// <summary>
+        /// Configure the private fields of the engine.
+        /// </summary>
+        internal void Configure(List<string> pluginFolders, string backupFolder) {
+            _pluginFolders = pluginFolders;
+            _backupFolder = backupFolder;
+        }
 
         /// <summary>
         /// Parse the specified folders to generate an internal index of files and optionally, TGIs. Required before any other actions may be taken.
         /// </summary>
-        /// <param name="progress">Progress status of the scan.</param>
-        /// <param name="parseTGIs">Parse the TGIs out of each file found in <see cref="PluginFolders"/>.</param>
-        public ScanResult Scan(IProgress<CleanitolProgress>? progress = null, bool parseTGIs = false) {
+        internal ScanResult Scan(IProgress<CleanitolProgress>? progress = null, bool parseTGIs = false) {
             var scannedFiles = new Dictionary<string, string>();
             var scannedTgis = new List<KeyValuePair<string, string>>();
             var findings = new List<Finding>();
 
-            foreach (string folder in PluginFolders) {
+            foreach (string folder in _pluginFolders) {
                 var allFiles = Directory.EnumerateFiles(folder, "*", new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true });
                 var allFileCnt = allFiles.Count();
                 foreach (string file in allFiles) {
@@ -191,11 +99,8 @@ namespace SC4CleanitolEngine {
         /// <summary>
         /// Process a collection of rules as if they were a script.
         /// </summary>
-        /// <param name="scriptName">Name of the script.</param>
-        /// <param name="rules">A collection of rules to run.</param>
-        /// <param name="ignoreSc4pac">Ignore files found in an sc4pac folder. Default is <see langword="true"/>.</param>
-        /// <returns>A new <see cref="CleanitolResult"/> containing only the findings of this run. Also available as <see cref="Results"/> until the next run.</returns>
-        public RunResult Run(string scriptName, IEnumerable<string> rules, bool ignoreSc4pac = true) {
+        
+        internal RunResult Run(string scriptName, IEnumerable<string> rules, bool ignoreSc4pac = true) {
             if (_scan is null) {
                 throw new InvalidOperationException("Scan must be completed before running a script.");
             }
@@ -209,14 +114,11 @@ namespace SC4CleanitolEngine {
             return new RunResult(scriptName, findings, filesToRemove);
         }
 
-
         /// <summary>
         /// Run the specified script.
         /// </summary>
-        /// <param name="scriptPath">Path of the script to run. May either be a local file path or a GitHub raw url.</param>
-        /// <param name="ignoreSc4pac">Ignore files found in an sc4pac folder. Default is <see langword="true"/>.</param>
-        /// <returns>A new <see cref="CleanitolResult"/> containing only the findings of this run. Also available as <see cref="Results"/> until the next run.</returns>
-        public RunResult Run(string scriptPath, bool ignoreSc4pac = true) {
+        /// <exception cref="InvalidOperationException">The scan has not been completed.</exception>
+        internal RunResult Run(string scriptPath, bool ignoreSc4pac = true) {
             if (_scan is null) {
                 throw new InvalidOperationException("Scan must be completed before running a script.");
             }
@@ -241,6 +143,9 @@ namespace SC4CleanitolEngine {
             return new RunResult(scriptName, findings, filesToRemove);
         }
 
+        /// <summary>
+        /// Expands rules to a flat list by recursively adding rules imported from GitHub URLs.
+        /// </summary>
         private static List<string> ExpandImports(List<string> rules, ref List<Finding> findings, HashSet<string> visited) {
             var expanded = new List<string>();
             foreach (var rule in rules) {
@@ -256,6 +161,9 @@ namespace SC4CleanitolEngine {
             return expanded;
         }
 
+        /// <summary>
+        /// Imports a script from a GitHub file URL and returns its contents as lines. An empty list is returned if the import fails, and an error finding is added to the findings list.
+        /// </summary>
         private static List<string> ImportScriptFromGithub(string githubFilePath, ref List<Finding> findings) {
             try {
                 HttpClient client = new HttpClient();
@@ -277,7 +185,6 @@ namespace SC4CleanitolEngine {
                 return [];
             }
         }
-
 
         /// <summary>
         /// Process a Cleanitol rule, optionally ignoring any files found in an sc4pac folder.
@@ -336,7 +243,10 @@ namespace SC4CleanitolEngine {
             return (findings, filesToRemove);
         }
 
-
+        /// <summary>
+        /// Finds scanned files matching a removal rule and returns findings and files to remove.
+        /// </summary>
+        /// <exception cref="InvalidOperationException">The scan has not been completed.</exception>
         private (List<Finding> findings, List<string> filesToRemove) ProcessRemovalRule(string rule, string scriptName, bool ignoreSc4pac) {
             var findings = new List<Finding>();
             var filesToRemove = new List<string>();
@@ -344,7 +254,7 @@ namespace SC4CleanitolEngine {
 
             rule = rule.Replace("*", string.Empty);
             List<string> matchingFiles = scan.ScannedFiles.Keys
-                .Where(item => item.EndsWith(rule) && (!ignoreSc4pac || !IsSc4pacFile(item)))
+                .Where(item => item.EndsWith(rule) && (!ignoreSc4pac || !CleanitolHelpers.IsSc4pacFile(item)))
                 .AsParallel()
                 .ToList();
 
@@ -377,7 +287,11 @@ namespace SC4CleanitolEngine {
             return (findings, filesToRemove);
         }
 
-
+        /// <summary>
+        /// Evaluates a dependency rule against the scanned files and creates a finding.
+        /// </summary>
+        /// <exception cref="InvalidOperationException">The scan has not been completed.</exception>
+        /// <exception cref="NotImplementedException">The rule requires evaluation of a hexadecimal TGI, which is not supported.</exception>
         private Finding ProcessDependencyRule(string rule, string scriptName) {
             ScanResult scan = _scan ?? throw new InvalidOperationException("Scan must be completed before running a script.");
             var dr = new ScriptRule.DependencyRule(rule);
@@ -475,29 +389,19 @@ namespace SC4CleanitolEngine {
             }
         }
 
-        /// <summary>
-        /// Determines whether a file path is a sc4pac package directory.
-        /// </summary>
-        /// <param name="path">The file path to check.</param>
-        /// <returns><see cref=""/> langword="true"/> if any directory segment ends with <c>.sc4pac</c>, ignoring case; otherwise, <see langword="false"/>.</returns>
-        public static bool IsSc4pacFile(string path) {
-            //sc4pac installs each package into a folder whose name ends in ".sc4pac". Files in 075-my-plugins and 895-my-overrides do not contain this ans as such are treated like any other non-sc4pac file.
-            return path.Split(Path.DirectorySeparatorChar).Any(segment => segment.EndsWith(".sc4pac", StringComparison.OrdinalIgnoreCase));
-        }
-
 
 
         /// <summary>
-        /// Move the files requested for removal to <see cref="BackupFolder"/> and create the html summary document and undo batch script. 
+        /// Move the files requested for removal to <see cref="_backupFolder"/> and create the html summary document and undo batch script. 
         /// </summary>
         /// <param name="result">The <see cref="RunResult"/> containing the files to remove.</param>
         /// <param name="createUndoScript">Create an undo batch script which moves the files back to their original location. Default is <see langword="true"/>.</param>
         /// <param name="createSummaryFile">Create an html summary document describing the script name and which files were removed. Default is <see langword="true"/>.</param>
-        public void RemoveFiles(RunResult result, bool createUndoScript = true, bool createSummaryFile = true) {
+        internal void RemoveFiles(RunResult result, bool createUndoScript = true, bool createSummaryFile = true) {
             if (result.FilesToRemove.Count == 0) {
                 return;
             }
-            string backupDir = Path.Combine(BackupFolder, DateTime.Now.ToString("yyyy-MM-dd_HHmmss"));
+            string backupDir = Path.Combine(_backupFolder, DateTime.Now.ToString("yyyy-MM-dd_HHmmss"));
             Directory.CreateDirectory(backupDir);
 
             // Write batch undo file
@@ -549,21 +453,14 @@ namespace SC4CleanitolEngine {
 
 
 
-        /// <summary>
-        /// Export file type.
-        /// </summary>
-        public enum ExportType {
-            Csv,
-            SQLite
-        }
 
         /// <summary>
         /// Export the scanned TGIs a document in the specified format.
         /// </summary>
         /// <param name="fileType">Export file type. Default is <see cref="ExportType.Csv"/>.</param>
         /// <returns>The full path of the created export file.</returns>
-        public string ExportTGIs(ScanResult result, ExportType fileType = ExportType.Csv) {
-            string outputPath = Path.Combine(BackupFolder, "ScannedTGIs " + DateTime.Now.ToString("yyyy-MM-dd_HHmmss"), fileType == ExportType.Csv ? ".csv" : ".db");
+        internal string ExportTGIs(ScanResult result, ExportType fileType = ExportType.Csv) {
+            string outputPath = Path.Combine(_backupFolder, "ScannedTGIs " + DateTime.Now.ToString("yyyy-MM-dd_HHmmss"), fileType == ExportType.Csv ? ".csv" : ".db");
 
             if (fileType == ExportType.Csv) {
                 StringBuilder list = new StringBuilder("File,Type,Group,Instance,\r\n");
@@ -584,8 +481,8 @@ namespace SC4CleanitolEngine {
         /// </summary>
         /// <param name="folderPath">Folder containing files to add to the script</param>
         /// <param name="scriptPath">Full path of Cleanitol file to create</param>
-        public static void GenerateCleanitol(string folderPath, string scriptPath) {
-            List<string> newRules = [];
+        internal static void GenerateCleanitol(string folderPath, string scriptPath) {
+            List<string> newRules = new List<string>();
             var di = new DirectoryInfo(folderPath);
             var files = di.GetFiles("*", SearchOption.AllDirectories);
             foreach (FileInfo file in files) {
@@ -595,7 +492,7 @@ namespace SC4CleanitolEngine {
             File.WriteAllLines(scriptPath, newRules);
         }
 
-        public static void CombineCleanitols(string folderPath) {
+        internal static void CombineCleanitols(string folderPath) {
             throw new NotImplementedException();
         }
     }

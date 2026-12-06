@@ -314,7 +314,7 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IFolder
             .Select(finding => finding.MatchingFile!)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
         var files = ScanResults.ScannedFiles
-            .Where(kv => !IsSc4pacFile(kv.Key) && !flaggedPaths.Contains(kv.Key))
+            .Where(kv => !CleanitolHelpers.IsSc4pacFile(kv.Key) && !flaggedPaths.Contains(kv.Key))
             .ToDictionary(kv => kv.Key, kv => kv.Value);
 
         var results = await CatalogService.QueryAsync(files);
