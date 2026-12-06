@@ -43,10 +43,6 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IFolder
     public partial string SystemPluginsPath { get; set; } = config.SystemPluginsPath;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(config.IncludeSystemPlugins))]
-    public partial bool IncludeSystemPlugins { get; set; } = config.IncludeSystemPlugins;
-
-    [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(config.OutputPath))]
     public partial string OutputPath { get; set; } = config.OutputPath;
 
@@ -93,7 +89,7 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IFolder
             } else if (FilesProcessed == FilesTotal) {
                 return $"Scanned {FilesProcessed} / {FilesTotal} files";
             } else {
-                return $"Scanning {FilesProcessed} / {FilesTotal} fil es";
+                return $"Scanning {FilesProcessed} / {FilesTotal} files";
             }
         }
     }
@@ -188,10 +184,7 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IFolder
         LastScanned = "Last scan: " + DateTime.Now.ToString();
 
 
-        var foldersToScan = new List<string> { config.UserPluginsPath };
-        if (IncludeSystemPlugins) {
-            foldersToScan.Add(config.SystemPluginsPath);
-        }
+        var foldersToScan = new List<string> { config.UserPluginsPath, config.SystemPluginsPath };
         foldersToScan.AddRange(config.AdditionalFolders);
 
         cleanitolService.Configure(foldersToScan, OutputPath);

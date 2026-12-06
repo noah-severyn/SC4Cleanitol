@@ -50,7 +50,8 @@
 				</Grid>
 
 				<Label Content="System plugins folder. This is the folder your game install location." />
-				<Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+				<Grid ColumnDefinitions="*,Auto" ColumnSpacing="10"
+					Margin="0,0,0,10">
 					<TextBox x:Name="SystemPluginsPath"
 						Grid.Column="0"
 						FontFamily="Consolas, Courier New, monospace"
@@ -64,11 +65,6 @@
 						</StackPanel>
 					</Button>
 				</Grid>
-
-				<CheckBox x:Name="IncludeSystemPlugins"
-					Margin="0,0,0,10"
-					Content="Include System Plugins in the scan."
-					IsChecked="{Binding IncludeSystemPlugins}" />
 
 				<Label Content="Cleanitol output path. Location where files are moved to." />
 				<Grid
