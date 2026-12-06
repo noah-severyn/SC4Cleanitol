@@ -7,17 +7,13 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Web;
-using Avalonia;
-using Avalonia.Controls;
 using Avalonia.Controls.Notifications;
-using Avalonia.Data;
 using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MsBox.Avalonia.Enums;
 using SC4CleanitolAvalonia.Models;
 using SC4CleanitolAvalonia.Services;
-using SC4CleanitolAvalonia.Views;
 using SC4CleanitolEngine;
 using static SC4CleanitolEngine.CleanitolEngine;
 
@@ -36,38 +32,34 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IFolder
         }
     }
 
-    [ObservableProperty]
-    private string _userPluginsPath = config.UserPluginsPath;
-    partial void OnUserPluginsPathChanged(string value) {
-        config.UserPluginsPath = value;
-    }
+
 
     [ObservableProperty]
-    private string _systemPluginsPath = config.SystemPluginsPath;
-    partial void OnSystemPluginsPathChanged(string value) {
-        config.SystemPluginsPath = value;
-    }
+    [NotifyPropertyChangedFor(nameof(config.UserPluginsPath))]
+    public partial string UserPluginsPath { get; set; } = config.UserPluginsPath;
 
     [ObservableProperty]
-    private bool _includeSystemPlugins = config.IncludeSystemPlugins;
-    partial void OnIncludeSystemPluginsChanged(bool value) {
-        config.IncludeSystemPlugins = value;
-    }
+    [NotifyPropertyChangedFor(nameof(config.SystemPluginsPath))]
+    public partial string SystemPluginsPath { get; set; } = config.SystemPluginsPath;
 
     [ObservableProperty]
-    private string _outputPath = config.OutputPath;
-    partial void OnOutputPathChanged(string value) {
-        config.OutputPath = value;
-    }
+    [NotifyPropertyChangedFor(nameof(config.IncludeSystemPlugins))]
+    public partial bool IncludeSystemPlugins { get; set; } = config.IncludeSystemPlugins;
 
     [ObservableProperty]
-    private bool _checkForCatalogUpdates = config.CheckForCatalogUpdates;
-    partial void OnCheckForCatalogUpdatesChanged(bool value) {
-        config.CheckForCatalogUpdates = value;
-    }
+    [NotifyPropertyChangedFor(nameof(config.OutputPath))]
+    public partial string OutputPath { get; set; } = config.OutputPath;
 
     [ObservableProperty]
-    private string _additionalFoldersText = string.Join(Environment.NewLine, config.AdditionalFolders);
+    [NotifyPropertyChangedFor(nameof(config.CheckForCatalogUpdates))]
+    public partial bool CheckForCatalogUpdates { get; set; } = config.CheckForCatalogUpdates;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(config.PluginsChecksum))]
+    public partial string? PluginsChecksum { get; set; } = config.PluginsChecksum;
+
+    [ObservableProperty]
+    public partial string AdditionalFoldersText { get; set; } = string.Join(Environment.NewLine, config.AdditionalFolders);
     partial void OnAdditionalFoldersTextChanged(string value) {
         config.AdditionalFolders = value
             .Split(new[] { Environment.NewLine, "\n", "\r" }, StringSplitOptions.RemoveEmptyEntries)
@@ -76,48 +68,47 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IFolder
             .ToList();
     }
 
-
-    /// <summary>
-    /// Gets or sets the total number of files processed during the scan.
-    /// </summary>
-    /// <remarks>Changes to this property will also update <see cref="ScanProgress"/></remarks>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ScanProgress))]
-    private int _filesTotal;
-    partial void OnFilesTotalChanged(int value) {
-        OnPropertyChanged(nameof(ScanProgress));
-    }
+    public partial int FilesTotal { get; set; }
 
-    /// <summary>
-    /// Gets or sets the number of files that have been scanned.
-    /// </summary>
-    /// <remarks>Changes to this property will also update <see cref="ScanProgress"/></remarks>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ScanProgress))]
-    private int _filesProcessed;
-    partial void OnFilesProcessedChanged(int value) {
-        OnPropertyChanged(nameof(ScanProgress));
-    }
-
-
+    public partial int FilesProcessed { get; set; }
 
     [ObservableProperty]
-    private string _lastScanned = "Last scan: " + config.LastScanned.ToString();
-    partial void OnLastScannedChanged(string value) {
-        config.LastScanned = DateTime.Now;
-    }
-
-    [ObservableProperty]
-    private string? _checksum = null;
-    partial void OnChecksumChanged(string? value) {
-        config.PluginsChecksum = Checksum;
-    }
+    [NotifyPropertyChangedFor(nameof(config.LastScanned))]
+    public partial string LastScanned { get; set; } = "Last scan: " + DateTime.Now.ToString();
 
     [ObservableProperty]
     public partial ObservableCollection<ScriptResult> Results { get; set; } = [];
 
     [ObservableProperty]
     public partial ObservableCollection<ScriptResult> MigrationResults { get; set; } = [];
+
+    public string ScanProgress {
+        get {
+            if (FilesTotal == 0) {
+                return string.Empty;
+            } else if (FilesProcessed == FilesTotal) {
+                return $"Scanned {FilesProcessed} / {FilesTotal} files";
+            } else {
+                return $"Scanning {FilesProcessed} / {FilesTotal} fil es";
+            }
+        }
+    }
+
+    public string ChangesDetected {
+        get {
+            return PluginsChecksum != config.PluginsChecksum ? "Changes detected since last scan." : "No changes since last scan.";
+        }
+    }
+
+    public int TgisProcessed { get; private set; }
+
+    public ScanResult? ScanResults { get; private set; }
+
+    public List<RunResult>? RunResults { get; private set; }
 
     public int FilesToRemoveCount => Results.Sum(r => r.FilesToRemoveCount);
 
@@ -155,26 +146,6 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IFolder
         }
     }
 
-    public string ScanProgress {
-        get {
-            if (FilesTotal == 0) {
-                return string.Empty;
-            } else if (FilesProcessed == FilesTotal) {
-                return $"Scanned {FilesProcessed} / {FilesTotal} files";
-            } else {
-                return $"Scanning {FilesProcessed} / {FilesTotal} files";
-            }
-        }
-    }
-
-    public string ChangesDetected => (Checksum != config.PluginsChecksum ? "Changes detected since last scan." : "No changes since last scan.");
-
-    public int TgisProcessed { get; private set; }
-
-    public ScanResult? ScanResults { get; private set; }
-
-    public List<RunResult>? RunResults { get; private set; }
-
     [RelayCommand]
     private async Task ChooseUserPluginsFolder() {
         var folder = await folderPickerService.PickFolderAsync();
@@ -199,7 +170,6 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IFolder
         }
     }
 
-
     [RelayCommand]
     private async Task ScanPlugins() {
         var invalidFolders = ValidateFolderPaths();
@@ -218,7 +188,7 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IFolder
         LastScanned = "Last scan: " + DateTime.Now.ToString();
 
 
-        List<string> foldersToScan = [config.UserPluginsPath];
+        var foldersToScan = new List<string> { config.UserPluginsPath };
         if (IncludeSystemPlugins) {
             foldersToScan.Add(config.SystemPluginsPath);
         }
@@ -235,7 +205,7 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IFolder
 
         await FindSc4pacDuplicates(foldersToScan);
 
-        await FindFilesToMigrate();
+        var packages = await FindFilesToMigrate();
     }
 
     /// <summary>
@@ -260,6 +230,45 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IFolder
 
         }
         return invalidFolders;
+    }
+
+
+    /// <summary>
+    /// Moves files associated with removal findings to the backup location and then removes the item from <see cref="Results"/>.
+    /// </summary>
+    /// <param name="result">The script result containing file removal findings to process.</param>
+    [RelayCommand]
+    public void CleanUpFiles(ScriptResult result) {
+        bool allMoved = true;
+        foreach (var finding in result.Findings) {
+            if (finding.RuleType == ScriptRule.Type.Removal && finding.MatchingFile is not null) {
+                string? destination = GetBackupPath(finding.MatchingFile);
+                if (destination is null) {
+                    allMoved = false;
+                    continue;
+                }
+                if (!File.Exists(finding.MatchingFile)) {
+                    continue;
+                }
+
+                Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
+                if (File.Exists(destination)) {
+                    string dir = Path.GetDirectoryName(destination)!;
+                    string name = Path.GetFileNameWithoutExtension(destination);
+                    string ext = Path.GetExtension(destination);
+                    int i = 1;
+                    while (File.Exists(destination)) {
+                        destination = Path.Combine(dir, $"{name} ({i++}){ext}");
+                    }
+                }
+                File.Move(finding.MatchingFile, destination);
+            }
+        }
+
+        if (allMoved) {
+            Results.Remove(result);
+            OnPropertyChanged(nameof(FilesToRemoveCount));
+        }
     }
 
 
@@ -314,42 +323,6 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IFolder
         return pkgParts?[0] + ":" + pkgParts?[1];
     }
 
-
-
-    [RelayCommand]
-    public void CleanUpFiles(ScriptResult result) {
-        bool allMoved = true;
-        foreach (var finding in result.Findings) {
-            if (finding.RuleType == ScriptRule.Type.Removal && finding.MatchingFile is not null) {
-                string? destination = GetBackupPath(finding.MatchingFile);
-                if (destination is null) {
-                    allMoved = false;
-                    continue;
-                }
-                if (!File.Exists(finding.MatchingFile)) {
-                    continue;
-                }
-
-                Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
-                if (File.Exists(destination)) {
-                    string dir = Path.GetDirectoryName(destination)!;
-                    string name = Path.GetFileNameWithoutExtension(destination);
-                    string ext = Path.GetExtension(destination);
-                    int i = 1;
-                    while (File.Exists(destination)) {
-                        destination = Path.Combine(dir, $"{name} ({i++}){ext}");
-                    }
-                }
-                File.Move(finding.MatchingFile, destination);
-            }
-        }
-
-        if (allMoved) {
-            Results.Remove(result);
-            OnPropertyChanged(nameof(FilesToRemoveCount));
-        }
-    }
-
     /// <summary>
     /// Maps a plugin file to the same relative location under the backup folder, or null if it is not under a plugins folder or no backup folder is set.
     /// </summary>
@@ -376,7 +349,8 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IFolder
     /// </summary>
     /// <remarks>Results already returned as duplicating an existing package are excluded.</remarks>
     /// <exception cref="InvalidOperationException">Thrown when <c>ScanResults</c> is <see langword="null"/>.</exception>
-    public async Task FindFilesToMigrate() {
+    /// <returns>A list of package names that can be installed.</returns>
+    public async Task<List<string>> FindFilesToMigrate() {
         if (ScanResults is null) {
             throw new InvalidOperationException("ScanResults is null. Please run a scan first.");
         }
@@ -404,6 +378,7 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IFolder
 
             MigrationResults.Add(new ScriptResult(pkg.Key, findings));
         }
+        return pkgs.Select(g => g.Key).ToList();
     }
 
 
