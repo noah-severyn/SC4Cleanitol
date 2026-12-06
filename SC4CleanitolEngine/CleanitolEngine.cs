@@ -144,10 +144,11 @@ namespace SC4CleanitolEngine {
             var findings = new List<Finding>();
 
             foreach (string folder in PluginFolders) {
-                var files = Directory.EnumerateFiles(folder, "*", new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true });
-                foreach (string file in files) {
+                var allFiles = Directory.EnumerateFiles(folder, "*", new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true });
+                var allFileCnt = allFiles.Count();
+                foreach (string file in allFiles) {
                     if (scannedFiles.TryAdd(file, Path.GetFileName(file))) {
-                        progress?.Report(new CleanitolProgress(scannedFiles.Count, scannedFiles.Count, 0));
+                        progress?.Report(new CleanitolProgress(scannedFiles.Count, allFileCnt, 0));
                     }
                 }
             }
