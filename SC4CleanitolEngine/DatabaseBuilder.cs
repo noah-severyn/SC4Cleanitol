@@ -5,15 +5,15 @@ namespace SC4CleanitolEngine {
     internal static class DatabaseBuilder {
 
         /// <summary>
-        /// Create a SQLite database with a single table of a generic type, and add all items specified.
+        /// Create a SQLite database with a single table of file paths and their TGIs.
         /// </summary>
         /// <typeparam name="T">Object type to add.</typeparam>
-        /// <param name="dbpath">Database file path to create</param>
+        /// <param name="dbPath">Database file path to create</param>
         /// <param name="items">Items to add to the database</param>
-        public static void CreateDb<T>(string dbpath, IEnumerable<T> items) {
-            File.CreateText(dbpath).Dispose();
-            var db = new SQLiteConnection(dbpath);
-            db.CreateTable<T>();
+        internal static void CreateDb(string dbPath, IEnumerable<KeyValuePair<string, string>> items) {
+            File.CreateText(dbPath).Dispose();
+            var db = new SQLiteConnection(dbPath);
+            db.CreateTable<FileTgiPair>();
             db.RunInTransaction(() => {
                 db.InsertAll(items);
             });
