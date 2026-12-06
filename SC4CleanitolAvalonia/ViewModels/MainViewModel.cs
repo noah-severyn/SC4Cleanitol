@@ -135,13 +135,9 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IFolder
         }
     }
 
-    [RelayCommand]
-    private void OpenOutputFolder() {
-        if (Directory.Exists(OutputPath)) {
-            OpenUrl(OutputPath);
-        }
-    }
-
+    /// <summary>
+    /// Opens a folder picker and set <see cref="UserPluginsPath"/>
+    /// </summary>
     [RelayCommand]
     private async Task ChooseUserPluginsFolder() {
         var folder = await folderPickerService.PickFolderAsync();
@@ -150,6 +146,9 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IFolder
         }
     }
 
+    /// <summary>
+    /// Opens a folder picker and set <see cref="SystemPluginsPath"/>
+    /// </summary>
     [RelayCommand]
     private async Task ChooseSystemPluginsFolder() {
         var folder = await folderPickerService.PickFolderAsync();
@@ -158,6 +157,9 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IFolder
         }
     }
 
+    /// <summary>
+    /// Opens a folder picker and set <see cref="OutputPath"/>
+    /// </summary>
     [RelayCommand]
     private async Task ChooseOutputFolder() {
         var folder = await folderPickerService.PickFolderAsync();
@@ -166,6 +168,20 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IFolder
         }
     }
 
+    /// <summary>
+    /// Opens <see cref="OutputPath"/> in the default folder explorer. Does nothing if the folder does not exist.
+    /// </summary>
+    [RelayCommand]
+    private void OpenOutputFolder() {
+        if (Directory.Exists(OutputPath)) {
+            OpenUrl(OutputPath);
+        }
+    }
+
+    /// <summary>
+    /// Scans the configured plugin folders to a) find manually installed plugins duplicated with installed sc4pac packages, b) find manually installed plugins that can be removed in favor of an sc4pac package ("migrated").
+    /// </summary>
+    /// <remarks>Prompts to create missing folders and creates them if confirmed.</remarks>
     [RelayCommand]
     private async Task ScanPlugins() {
         var invalidFolders = ValidateFolderPaths();
@@ -200,7 +216,6 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IFolder
 
         var packages = await FindFilesToMigrate();
     }
-
     /// <summary>
     /// Validate whether folder paths set in the <see cref="UserConfig"/> exist.
     /// </summary>
@@ -226,52 +241,13 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IFolder
     }
 
 
-    /// <summary>
-    /// Moves files associated with removal findings to the backup location and then removes the item from <see cref="Results"/>.
-    /// </summary>
-    /// <param name="result">The script result containing file removal findings to process.</param>
-    [RelayCommand]
-    public void CleanUpFiles(ScriptResult result) {
-        bool allMoved = true;
-        foreach (var finding in result.Findings) {
-            if (finding.RuleType == ScriptRule.Type.Removal && finding.MatchingFile is not null) {
-                string? destination = GetBackupPath(finding.MatchingFile);
-                if (destination is null) {
-                    allMoved = false;
-                    continue;
-                }
-                if (!File.Exists(finding.MatchingFile)) {
-                    continue;
-                }
-
-                Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
-                if (File.Exists(destination)) {
-                    string dir = Path.GetDirectoryName(destination)!;
-                    string name = Path.GetFileNameWithoutExtension(destination);
-                    string ext = Path.GetExtension(destination);
-                    int i = 1;
-                    while (File.Exists(destination)) {
-                        destination = Path.Combine(dir, $"{name} ({i++}){ext}");
-                    }
-                }
-                File.Move(finding.MatchingFile, destination);
-            }
-        }
-
-        if (allMoved) {
-            Results.Remove(result);
-            OnPropertyChanged(nameof(FilesToRemoveCount));
-        }
-    }
-
-
 
     /// <summary>
     /// Find files that are duplicated with an installed sc4pac package.
     /// </summary>
     /// <param name="foldersToScan">List of folders to scan for sc4pac packages.</param>
     /// <remarks>The Cleanitol Engine can execute a collection of rules as if they were a script, so treat the set of files in an sc4pac package folder as a distinct Cleanitol script.</remarks>
-    async private Task FindSc4pacDuplicates(List<string> foldersToScan) {
+    private async Task FindSc4pacDuplicates(List<string> foldersToScan) {
         Results.Clear();
         OnPropertyChanged(nameof(FilesToRemoveCount));
 
@@ -316,25 +292,6 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IFolder
         return pkgParts?[0] + ":" + pkgParts?[1];
     }
 
-    /// <summary>
-    /// Maps a plugin file to the same relative location under the backup folder, or null if it is not under a plugins folder or no backup folder is set.
-    /// </summary>
-    private string? GetBackupPath(string file) {
-        if (string.IsNullOrWhiteSpace(OutputPath)) {
-            return null;
-        }
-        foreach (string root in new[] { UserPluginsPath, SystemPluginsPath }) {
-            if (string.IsNullOrWhiteSpace(root)) {
-                continue;
-            }
-            string relative = Path.GetRelativePath(root, file);
-            if (!relative.StartsWith("..") && !Path.IsPathRooted(relative)) {
-                return Path.Combine(OutputPath, relative);
-            }
-        }
-        return null;
-    }
-
 
 
     /// <summary>
@@ -375,6 +332,65 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IFolder
     }
 
 
+
+    /// <summary>
+    /// Moves files associated with removal findings to the backup location and then removes the item from <see cref="Results"/>.
+    /// </summary>
+    /// <param name="result">The script result containing file removal findings to process.</param>
+    [RelayCommand]
+    public void CleanUpFiles(ScriptResult result) {
+        bool allMoved = true;
+        foreach (var finding in result.Findings) {
+            if (finding.RuleType == ScriptRule.Type.Removal && finding.MatchingFile is not null) {
+                string? destination = GetBackupPath(finding.MatchingFile);
+                if (destination is null) {
+                    allMoved = false;
+                    continue;
+                }
+                if (!File.Exists(finding.MatchingFile)) {
+                    continue;
+                }
+
+                Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
+                if (File.Exists(destination)) {
+                    string dir = Path.GetDirectoryName(destination)!;
+                    string name = Path.GetFileNameWithoutExtension(destination);
+                    string ext = Path.GetExtension(destination);
+                    int i = 1;
+                    while (File.Exists(destination)) {
+                        destination = Path.Combine(dir, $"{name} ({i++}){ext}");
+                    }
+                }
+                File.Move(finding.MatchingFile, destination);
+            }
+        }
+
+        if (allMoved) {
+            Results.Remove(result);
+            OnPropertyChanged(nameof(FilesToRemoveCount));
+        }
+    }
+
+
+    /// <summary>
+    /// Maps a plugin file to the same relative location under the backup folder, or null if it is not under a plugins folder or no backup folder is set.
+    /// </summary>
+    private string? GetBackupPath(string file) {
+        if (string.IsNullOrWhiteSpace(OutputPath)) {
+            return null;
+        }
+        foreach (string root in new[] { UserPluginsPath, SystemPluginsPath }) {
+            if (string.IsNullOrWhiteSpace(root)) {
+                continue;
+            }
+            string relative = Path.GetRelativePath(root, file);
+            if (!relative.StartsWith("..") && !Path.IsPathRooted(relative)) {
+                return Path.Combine(OutputPath, relative);
+            }
+        }
+        return null;
+    }
+
     public partial class ScriptResult {
         //sc4pac regexes: https://github.com/memo33/sc4pac-actions/blob/main/src/lint.py#L256C38-L256C62
         [GeneratedRegex(@"^[a-z0-9]+(?:-[a-z0-9]+)*$")]
@@ -403,6 +419,9 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IFolder
         /// Number of findings at warning level or higher. These indicate an action needs to be taken.
         /// </summary>
         public int IssueCount { get; }
+        /// <summary>
+        /// Display string for <see cref="IssueCount"/>.
+        /// </summary>
         public string IssueCountLabel { get; }
         /// <summary>
         /// Results that don't have any results are not shown in the window.
