@@ -129,31 +129,21 @@
 			<Expander.Header>
 				<components:ExpanderHeader Icon="&#xe2d2;" Title="1:  Duplicates with installed sc4pac packages" Count="{Binding FilesToRemoveCount}" />
 			</Expander.Header>
-			<ScrollViewer
-				Margin="-5"
-				VerticalScrollBarVisibility="Auto">
-				<StackPanel Orientation="Vertical" Spacing="4">
-					<TextBlock TextWrapping="Wrap">
-						<Run Text="These files are duplicated with a package you have already installed in sc4pac. Files are moved to " />
-						<InlineUIContainer>
-							<Button
-								Classes="link"
-								Command="{Binding OpenBackupFolderCommand}"
-								ToolTip.Tip="Open folder">
-								<TextBlock Text="{Binding BackupPath}" />
-							</Button>
-						</InlineUIContainer>
-						<Run Text=", preserving the folder structure. To undo these changes, copy these files back into Plugins." />
-					</TextBlock>
-					<ItemsControl ItemsSource="{Binding Results}">
-						<ItemsControl.ItemTemplate>
-							<DataTemplate>
-								<components:ScriptResultView />
-							</DataTemplate>
-						</ItemsControl.ItemTemplate>
-					</ItemsControl>
-				</StackPanel>
-			</ScrollViewer>
+			<StackPanel Orientation="Vertical" Spacing="4">
+				<TextBlock TextWrapping="Wrap">
+					<Run Text="These files are duplicated with a package you have already installed in sc4pac. Files are moved to " />
+					<InlineUIContainer>
+						<Button
+							Classes="link"
+							Command="{Binding OpenBackupFolderCommand}"
+							ToolTip.Tip="Open folder">
+							<TextBlock Text="{Binding BackupPath}" />
+						</Button>
+					</InlineUIContainer>
+					<Run Text=", preserving the folder structure. To undo these changes, copy these files back into Plugins." />
+				</TextBlock>
+				<components:ScriptResultCollection ItemsSource="{Binding Results}" MaxHeight="500" />
+			</StackPanel>
 		</Expander>
 
 		<!--- Row 3: items that can be migrated to sc4pac -->
@@ -164,22 +154,18 @@
 			<Expander.Header>
 				<components:ExpanderHeader Icon="&#xe882;" Title="2:  Packages that can be migrated to sc4pac" Count="{Binding MigrationResults.Count}" />
 			</Expander.Header>
-			<ScrollViewer
-				Margin="-5"
-				VerticalScrollBarVisibility="Auto">
-				<StackPanel Orientation="Vertical" Spacing="4">
-					<TextBlock TextWrapping="Wrap"
-							   Text="These files were installed manually and can be migrated to a sc4pac package. Remove the files then either install packages one at a time using the sc4pac link, or update your sc4pac plugins configuration directly.">
-					</TextBlock>
-					<ItemsControl ItemsSource="{Binding MigrationResults}">
-						<ItemsControl.ItemTemplate>
-							<DataTemplate>
-								<components:ScriptResultView />
-							</DataTemplate>
-						</ItemsControl.ItemTemplate>
-					</ItemsControl>
-				</StackPanel>
-			</ScrollViewer>
+			<StackPanel Orientation="Vertical" Spacing="4">
+				<TextBlock TextWrapping="Wrap"
+						   Text="These files were installed manually and can be migrated to a sc4pac package. Choose to install these packages one by one or all together.Remove the files then either install packages one at a time using the package button to open the item in the sc4pac GUI, or choose update your sc4pac plugins configuration directly.">
+				</TextBlock>
+				<TextBlock TextWrapping="Wrap"
+						   Text="  1. Remove manually.">
+				</TextBlock>
+				<TextBlock TextWrapping="Wrap"
+						   Text="  2. Batch update.">
+				</TextBlock>
+				<components:ScriptResultCollection ItemsSource="{Binding MigrationResults}" MaxHeight="500" />
+			</StackPanel>
 		</Expander>
 
 		<!--- Row 4: final cleanup -->

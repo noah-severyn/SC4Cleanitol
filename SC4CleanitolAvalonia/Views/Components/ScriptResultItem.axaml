@@ -4,7 +4,7 @@
 			 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 			 xmlns:vm="clr-namespace:SC4CleanitolAvalonia.ViewModels"
 			 mc:Ignorable="d"
-			 x:Class="SC4CleanitolAvalonia.Views.Components.ScriptResultView"
+			 x:Class="SC4CleanitolAvalonia.Views.Components.ScriptResultItem"
 			 x:DataType="vm:MainViewModel+ScriptResult"
 			 d:DataContext="{x:Static vm:DesignData.ScriptResult}"
 			 d:DesignWidth="800" d:DesignHeight="200">

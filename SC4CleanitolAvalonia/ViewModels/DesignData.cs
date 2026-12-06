@@ -25,7 +25,7 @@ internal static class DesignData {
     ];
 
     /// <summary>
-    /// Single result, for previewing a <c>ScriptResultView</c>.
+    /// Single result, for previewing a <c>ScriptResultItem</c>.
     /// </summary>
     public static MainViewModel.ScriptResult ScriptResult { get; } = ScriptResults[0];
 }
