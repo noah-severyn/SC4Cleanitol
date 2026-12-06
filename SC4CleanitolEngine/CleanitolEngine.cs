@@ -24,6 +24,15 @@ namespace SC4CleanitolEngine {
         public Task<RunResult> RunAsync(string scriptName, IEnumerable<string> rules, bool ignoreSc4pac = true) {
             return Task.Run(() => _engine.Run(scriptName, rules, ignoreSc4pac));
         }
+        ///<inheritdoc/>
+        public Task RemoveFilesAsync(RunResult result, bool createUndoScript = true, bool createSummaryFile = true) {
+            return Task.Run(() => _engine.RemoveFiles(result, createUndoScript, createSummaryFile));
+        }
+        ///<inheritdoc/>
+        public Task<string> ExportTGIsAsync(ScanResult result, ExportType fileType = ExportType.Csv) {
+            return Task.Run(() => _engine.ExportTGIs(result, fileType));
+        }
+
     }
 
 
@@ -99,7 +108,6 @@ namespace SC4CleanitolEngine {
         /// <summary>
         /// Process a collection of rules as if they were a script.
         /// </summary>
-        
         internal RunResult Run(string scriptName, IEnumerable<string> rules, bool ignoreSc4pac = true) {
             if (_scan is null) {
                 throw new InvalidOperationException("Scan must be completed before running a script.");
@@ -389,14 +397,9 @@ namespace SC4CleanitolEngine {
             }
         }
 
-
-
         /// <summary>
         /// Move the files requested for removal to <see cref="_backupFolder"/> and create the html summary document and undo batch script. 
         /// </summary>
-        /// <param name="result">The <see cref="RunResult"/> containing the files to remove.</param>
-        /// <param name="createUndoScript">Create an undo batch script which moves the files back to their original location. Default is <see langword="true"/>.</param>
-        /// <param name="createSummaryFile">Create an html summary document describing the script name and which files were removed. Default is <see langword="true"/>.</param>
         internal void RemoveFiles(RunResult result, bool createUndoScript = true, bool createSummaryFile = true) {
             if (result.FilesToRemove.Count == 0) {
                 return;
@@ -451,14 +454,9 @@ namespace SC4CleanitolEngine {
             }
         }
 
-
-
-
         /// <summary>
         /// Export the scanned TGIs a document in the specified format.
         /// </summary>
-        /// <param name="fileType">Export file type. Default is <see cref="ExportType.Csv"/>.</param>
-        /// <returns>The full path of the created export file.</returns>
         internal string ExportTGIs(ScanResult result, ExportType fileType = ExportType.Csv) {
             string outputPath = Path.Combine(_backupFolder, "ScannedTGIs " + DateTime.Now.ToString("yyyy-MM-dd_HHmmss"), fileType == ExportType.Csv ? ".csv" : ".db");
 
@@ -472,28 +470,6 @@ namespace SC4CleanitolEngine {
                 DatabaseBuilder.CreateDb(outputPath, result.ScannedTGIs);
             }
             return outputPath;
-        }
-
-
-
-        /// <summary>
-        /// Create a new Cleanitol file containing all files in the chosen folder and its subfolders.
-        /// </summary>
-        /// <param name="folderPath">Folder containing files to add to the script</param>
-        /// <param name="scriptPath">Full path of Cleanitol file to create</param>
-        internal static void GenerateCleanitol(string folderPath, string scriptPath) {
-            List<string> newRules = new List<string>();
-            var di = new DirectoryInfo(folderPath);
-            var files = di.GetFiles("*", SearchOption.AllDirectories);
-            foreach (FileInfo file in files) {
-                newRules.Add("#" + file.Name);
-                newRules.AddRange(File.ReadAllLines(file.FullName));
-            }
-            File.WriteAllLines(scriptPath, newRules);
-        }
-
-        internal static void CombineCleanitols(string folderPath) {
-            throw new NotImplementedException();
         }
     }
 }

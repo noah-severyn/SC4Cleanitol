@@ -44,5 +44,13 @@ namespace SC4CleanitolEngine {
         /// <param name="createUndoScript">Create an undo batch script which moves the files back to their original location. Default is <see langword="true"/>.</param>
         /// <param name="createSummaryFile">Create an html summary document describing the script name and which files were removed. Default is <see langword="true"/>.</param>
         Task RemoveFilesAsync(RunResult result, bool createUndoScript = true, bool createSummaryFile = true);
+
+        /// <summary>
+        /// Exports TGI entries from a scan result in the specified file format.
+        /// </summary>
+        /// <param name="result">The scan result containing the TGI entries to export.</param>
+        /// <param name="fileType">The format to use for the export. Defaults to CSV.</param>
+        /// <returns>A string containing the path of the created file.</returns>
+        Task<string> ExportTGIsAsync(ScanResult result, ExportType fileType = ExportType.Csv);
     }
 }
