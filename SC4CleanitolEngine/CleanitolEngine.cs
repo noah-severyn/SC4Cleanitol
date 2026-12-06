@@ -488,14 +488,17 @@ namespace SC4CleanitolEngine {
 
 
         /// <summary>
-        /// Move the files requested for removal to <see cref="ScriptOutputDirectory"/> and create the html summary document and undo batch script. 
+        /// Move the files requested for removal to <see cref="BackupFolder"/> and create the html summary document and undo batch script. 
         /// </summary>
-        public static void BackupFiles(RunResult result, string outputDirectory) {
+        /// <param name="result">The <see cref="RunResult"/> containing the files to remove.</param>
+        /// <param name="createUndoScript">Create an undo batch script which moves the files back to their original location. Default is <see langword="true"/>.</param>
+        /// <param name="createSummaryFile">Create an html summary document describing the script name and which files were removed. Default is <see langword="true"/>.</param>
+        public void RemoveFiles(RunResult result, bool createUndoScript = true, bool createSummaryFile = true) {
             if (result.FilesToRemove.Count == 0) {
                 return;
             }
-            string outputDir = Path.Combine(outputDirectory, DateTime.Now.ToString("yyyy-MM-dd_HHmmss"));
-            Directory.CreateDirectory(outputDir);
+            string backupDir = Path.Combine(BackupFolder, DateTime.Now.ToString("yyyy-MM-dd_HHmmss"));
+            Directory.CreateDirectory(backupDir);
 
             // Write batch undo file
             var isWindowsOS = System.Runtime.InteropServices.RuntimeInformation.OSDescription.Contains("Windows");
@@ -503,7 +506,7 @@ namespace SC4CleanitolEngine {
 
             foreach (string file in result.FilesToRemove) {
                 string fname = Path.GetFileName(file);
-                string archivePath = Path.Combine(outputDir, fname);
+                string archivePath = Path.Combine(backupDir, fname);
                 if (File.Exists(file)) {
                     try {
                         if (!file.Contains("C:\\Windows")) {
@@ -520,25 +523,28 @@ namespace SC4CleanitolEngine {
                     }
                 }
             }
-            if (isWindowsOS) {
-                File.WriteAllText(Path.Combine(outputDir, "undo.bat"), contents.ToString());
-            } else {
-                File.WriteAllText(Path.Combine(outputDir, "undo.sh"), "#!/bin/bash" + Environment.NewLine + contents.ToString());
+
+            if (createUndoScript) {
+                if (isWindowsOS) {
+                    File.WriteAllText(Path.Combine(backupDir, "undo.bat"), contents.ToString());
+                } else {
+                    File.WriteAllText(Path.Combine(backupDir, "undo.sh"), "#!/bin/bash" + Environment.NewLine + contents.ToString());
+                }
             }
 
-
-            //Write HTML Template summary
-            var assembly = typeof(CleanitolEngine).Assembly;
-            using Stream stream = assembly.GetManifestResourceStream("SC4Cleanitol.Resources.SummaryTemplate.html")!;
-            using StreamReader reader = new StreamReader(stream);
-            string templateText = reader.ReadToEnd();
-            templateText = templateText.Replace("#SCRIPTNAME", result.ScriptName);
-            templateText = templateText.Replace("#COUNTFILES", result.FilesToRemove.Count.ToString());
-            templateText = templateText.Replace("#FOLDERPATH", outputDir);
-            templateText = templateText.Replace("#HELPDOC", "https://github.com/noah-severyn/SC4Cleanitol/wiki");
-            templateText = templateText.Replace("#LISTOFFILES", string.Join("<br/>", result.FilesToRemove));
-            templateText = templateText.Replace("#DATETIME", DateTime.Now.ToString("dd MMM yyyy HH:mm"));
-            File.WriteAllText(Path.Combine(outputDir, "CleanupSummary.html"), templateText);
+            if (createSummaryFile) {
+                var assembly = typeof(CleanitolEngine).Assembly;
+                using Stream stream = assembly.GetManifestResourceStream("SC4Cleanitol.Resources.SummaryTemplate.html")!;
+                using StreamReader reader = new StreamReader(stream);
+                string templateText = reader.ReadToEnd();
+                templateText = templateText.Replace("#SCRIPTNAME", result.ScriptName);
+                templateText = templateText.Replace("#COUNTFILES", result.FilesToRemove.Count.ToString());
+                templateText = templateText.Replace("#FOLDERPATH", backupDir);
+                templateText = templateText.Replace("#HELPDOC", "https://github.com/noah-severyn/SC4Cleanitol/wiki");
+                templateText = templateText.Replace("#LISTOFFILES", string.Join("<br/>", result.FilesToRemove));
+                templateText = templateText.Replace("#DATETIME", DateTime.Now.ToString("dd MMM yyyy HH:mm"));
+                File.WriteAllText(Path.Combine(backupDir, "CleanupSummary.html"), templateText);
+            }
         }
 
 
