@@ -52,6 +52,10 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IPicker
     public partial bool CheckForCatalogUpdates { get; set; } = config.CheckForCatalogUpdates;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(config.ShowApplicationHelp))]
+    public partial bool ShowApplicationHelp { get; set; } = config.ShowApplicationHelp;
+
+    [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(config.PluginsChecksum))]
     public partial string? PluginsChecksum { get; set; } = config.PluginsChecksum;
 

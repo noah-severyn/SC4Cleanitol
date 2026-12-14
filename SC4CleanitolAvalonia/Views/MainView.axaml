@@ -97,6 +97,10 @@
 				<CheckBox x:Name="CheckForCatalogUpdates"
 						  Content="Check for SC4 Prop Texture Catalog database updates on application startup. Used to identify files contained in sc4pac packages."
 						  IsChecked="{Binding CheckForCatalogUpdates}" />
+
+				<CheckBox x:Name="ShowApplicationHelp"
+						  Content="Show help text within the application."
+						  IsChecked="{Binding ShowApplicationHelp}" />
 			</StackPanel>
 		</Expander>
 
@@ -130,7 +134,7 @@
 				<components:ExpanderHeader Icon="&#xe2d2;" Title="1:  Duplicates with installed sc4pac packages" Count="{Binding FilesToRemoveCount}" />
 			</Expander.Header>
 			<StackPanel Orientation="Vertical" Spacing="4">
-				<TextBlock TextWrapping="Wrap">
+				<TextBlock TextWrapping="Wrap" IsVisible="{Binding ShowApplicationHelp}">
 					<Run Text="These files are duplicated with a package you have already installed in sc4pac. Files are moved to " />
 					<InlineUIContainer>
 						<Button
@@ -156,15 +160,19 @@
 			</Expander.Header>
 			<StackPanel Orientation="Vertical" Spacing="4">
 				<TextBlock TextWrapping="Wrap"
-						   Text="These files were installed manually and can be migrated to a sc4pac package. Choose to install these packages one by one or all together.Remove the files then either install packages one at a time using the package button to open the item in the sc4pac GUI, or choose update your sc4pac plugins configuration directly.">
+						   IsVisible="{Binding ShowApplicationHelp}"
+						   Text="These files were installed manually and can be migrated to a sc4pac package. Choose to install these packages manually one by one or all together in a batch.">
 				</TextBlock>
 				<TextBlock TextWrapping="Wrap"
-						   Text="  1. Remove manually.">
+						   IsVisible="{Binding ShowApplicationHelp}"
+						   Text="  1. Manually: Open each item in sc4pac using the package icon, star it in sc4pac, then clean up the files here.">
 				</TextBlock>
 				<TextBlock TextWrapping="Wrap"
-						   Text="  2. Batch update.">
+						   IsVisible="{Binding ShowApplicationHelp}"
+						   Text="  2. Batch: Export your modpack, then clean up files here. Import the modpack in sc4pac from My Plugins → Import → Open JSON file.">
 				</TextBlock>
 				<Button x:Name="ExportModpack"
+						IsEnabled="{Binding !!MigrationResults.Count}"
 						Command="{Binding ExportPackagesToJsonCommand}"
 						Content="Export JSON Modpack" />
 				<components:ScriptResultCollection ItemsSource="{Binding MigrationResults}" MaxHeight="500" />

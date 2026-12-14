@@ -13,4 +13,6 @@ public class UserConfig {
 
     public bool CheckForCatalogUpdates { get; set; }
     public DateTime CatalogLastChecked { get; set; }
+
+    public bool ShowApplicationHelp { get; set; } = true;
 }
