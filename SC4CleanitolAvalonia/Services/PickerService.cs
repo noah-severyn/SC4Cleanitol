@@ -12,18 +12,23 @@ internal class PickerService(Window w) : IPickerService {
     private readonly Window _window = w;
 
     /// <inheritdoc/>
-    public async Task<IStorageFolder?> PickFolderAsync() {
+    public Task<IStorageFolder?> GetFolderAsync(string path) {
+        return _window.StorageProvider.TryGetFolderFromPathAsync(path);
+    }
+
+    /// <inheritdoc/>
+    public async Task<IStorageFolder?> PickFolderAsync(FolderPickerOpenOptions options) {
         var storage = _window.StorageProvider;
         if (!storage.CanPickFolder) {
             return null;
         }
 
-        var folder = await storage.OpenFolderPickerAsync(new FolderPickerOpenOptions {
-            Title = "Select plugins folder",
-            AllowMultiple = false
-        });
-
-        return folder?[0];
+        var folder = await storage.OpenFolderPickerAsync(options);
+        if (folder.Count == 0) {
+            return null;
+        } else {
+            return folder?[0];
+        }
     }
 
     /// <inheritdoc/>

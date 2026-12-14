@@ -7,10 +7,18 @@ namespace SC4CleanitolAvalonia.Services {
     /// </summary>
     internal interface IPickerService {
         /// <summary>
+        /// Return a <see cref="IStorageFolder"/> object from the specified folder path.
+        /// </summary>
+        /// <param name="path">The folder path</param>
+        /// <returns>The selected folder, or <see langword="null"/> if the folder could not be fetched.</returns>
+        Task<IStorageFolder?> GetFolderAsync(string path);
+
+        /// <summary>
         /// Opens a folder picker to select a plugins folder.
         /// </summary>
+        /// <param name="options">Options to configure the folder picker.</param>
         /// <returns>The selected folder, or <see langword="null"/> if folder picking is unavailable or no folder is selected.</returns>
-        Task<IStorageFolder?> PickFolderAsync();
+        Task<IStorageFolder?> PickFolderAsync(FolderPickerOpenOptions options);
 
         /// <summary>
         /// Opens a file picker with the specified dialog title.

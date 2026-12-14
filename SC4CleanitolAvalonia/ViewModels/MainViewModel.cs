@@ -141,7 +141,12 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IPicker
     /// </summary>
     [RelayCommand]
     private async Task ChooseUserPluginsFolder() {
-        var folder = await pickerService.PickFolderAsync();
+        var opts = new FolderPickerOpenOptions {
+            Title = "Select user profile plugins folder location",
+            SuggestedStartLocation = await pickerService.GetFolderAsync(UserPluginsPath),
+            AllowMultiple = false
+        };
+        var folder = await pickerService.PickFolderAsync(opts);
         if (folder != null) {
             UserPluginsPath = folder.Path.LocalPath;
         }
@@ -152,7 +157,12 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IPicker
     /// </summary>
     [RelayCommand]
     private async Task ChooseSystemPluginsFolder() {
-        var folder = await pickerService.PickFolderAsync();
+        var opts = new FolderPickerOpenOptions {
+            Title = "Select game installation plugins folder location",
+            SuggestedStartLocation = await pickerService.GetFolderAsync(SystemPluginsPath),
+            AllowMultiple = false
+        };
+        var folder = await pickerService.PickFolderAsync(opts);
         if (folder != null) {
             SystemPluginsPath = folder.Path.LocalPath;
         }
@@ -163,7 +173,13 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IPicker
     /// </summary>
     [RelayCommand]
     private async Task ChooseBackupFolder() {
-        var folder = await pickerService.PickFolderAsync();
+        
+        var opts = new FolderPickerOpenOptions {
+            Title = "Select backup folder location",
+            SuggestedStartLocation = await pickerService.GetFolderAsync(BackupPath),
+            AllowMultiple = false
+        };
+        var folder = await pickerService.PickFolderAsync(opts);
         if (folder != null) {
             BackupPath = folder.Path.LocalPath;
         }
@@ -351,6 +367,7 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IPicker
 
         var saveOptions = new FilePickerSaveOptions {
             Title = "Export JSON Modpack",
+            SuggestedFileName = "my-plugins.json",
             DefaultExtension = ".json",
             FileTypeChoices = [
                 new FilePickerFileType("JSON Files") {
@@ -366,7 +383,8 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IPicker
         if (jsonFile is null) {
             return;
         }
-        await File.WriteAllTextAsync(jsonFile, JsonSerializer.Serialize(json, new JsonSerializerOptions { WriteIndented = true }));
+        var jsopts = new JsonSerializerOptions { WriteIndented = true };
+        await File.WriteAllTextAsync(jsonFile, JsonSerializer.Serialize(json, jsopts));
 
         dialogService.ShowNotification("Export Complete", $"Exported {packages.Count} packages to {jsonFile}.", NotificationType.Success);
     }
