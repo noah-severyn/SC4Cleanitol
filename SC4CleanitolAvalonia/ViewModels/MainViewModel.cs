@@ -20,12 +20,12 @@ using SC4CleanitolEngine;
 
 namespace SC4CleanitolAvalonia.ViewModels;
 
-internal partial class MainViewModel(ICleanitolService cleanitolService, IPickerService pickerService, IDialogService dialogService, IConfigService configService, UserConfig config, IChecksumService checksumService, ICatalogService catalogService, ISc4pacService sc4pacService) : ObservableObject {
+internal partial class MainViewModel(ICleanitolService cleanitolService, IPickerService pickerService, IDialogService dialogService, IConfigService configService, UserConfig config, IChecksumService checksumService, ICatalogService catalogService) : ObservableObject {
 
     /// <summary>
     /// Parameterless constructor used only by the XAML previewer (<c>Design.DataContext</c>). Not used at runtime.
     /// </summary>
-    public MainViewModel() : this(null!, null!, null!, null!, new UserConfig(), null!, null!, null!) {
+    public MainViewModel() : this(null!, null!, null!, null!, new UserConfig(), null!, null!) {
         LastScanned = "Last scan: " + DateTime.Now.ToString();
 
         foreach (var result in DesignData.ScriptResults) {

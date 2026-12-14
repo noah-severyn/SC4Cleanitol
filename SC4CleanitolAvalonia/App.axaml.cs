@@ -29,9 +29,8 @@ public partial class App : Application {
         var ds = new DialogService(mw);
         var chk = new ChecksumService();
         var cat = new CatalogService();
-        var pac = new Sc4pacService();
-        DataContext = new MainViewModel(cln, fps, ds, cfg, config, chk, cat, pac);
-        var vm = new MainViewModel(cln, fps, ds, cfg, config, chk, cat, pac);
+        DataContext = new MainViewModel(cln, fps, ds, cfg, config, chk, cat);
+        var vm = new MainViewModel(cln, fps, ds, cfg, config, chk, cat);
         mw.DataContext = vm;
         mw.Opened += async (_, _) => await vm.CheckForCatalogUpdateAsync();
 
