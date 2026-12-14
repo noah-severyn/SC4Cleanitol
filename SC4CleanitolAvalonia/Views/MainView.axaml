@@ -13,8 +13,8 @@
 	mc:Ignorable="d">
 	<Design.DataContext>
 		<!--
-			This only sets the DataContext for the previewer in an IDE,
-			to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs)
+		This only sets the DataContext for the previewer in an IDE,
+		to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs)
 		-->
 		<vm:MainViewModel />
 	</Design.DataContext>
@@ -36,13 +36,13 @@
 					ColumnDefinitions="*,Auto"
 					ColumnSpacing="10">
 					<TextBox x:Name="UserPluginsPath"
-						Grid.Column="0"
-						FontFamily="Consolas, Courier New, monospace"
-						Text="{Binding UserPluginsPath}" />
+							 Grid.Column="0"
+							 FontFamily="Consolas, Courier New, monospace"
+							 Text="{Binding UserPluginsPath}" />
 					<Button x:Name="ChooseUserPluginsPath"
-						Grid.Column="1"
-						Command="{Binding ChooseUserPluginsFolderCommand}"
-						ToolTip.Tip="Choose folder">
+							Grid.Column="1"
+							Command="{Binding ChooseUserPluginsFolderCommand}"
+							ToolTip.Tip="Choose folder">
 						<StackPanel Orientation="Horizontal">
 							<Label Classes="icon" Content="&#xe258;" />
 						</StackPanel>
@@ -51,15 +51,15 @@
 
 				<Label Content="System plugins folder. This is the folder your game install location." />
 				<Grid ColumnDefinitions="*,Auto" ColumnSpacing="10"
-					Margin="0,0,0,10">
+					  Margin="0,0,0,10">
 					<TextBox x:Name="SystemPluginsPath"
-						Grid.Column="0"
-						FontFamily="Consolas, Courier New, monospace"
-						Text="{Binding SystemPluginsPath}" />
+							 Grid.Column="0"
+							 FontFamily="Consolas, Courier New, monospace"
+							 Text="{Binding SystemPluginsPath}" />
 					<Button x:Name="ChooseSystemPluginsPath"
-						Grid.Column="1"
-						Command="{Binding ChooseSystemPluginsFolderCommand}"
-						ToolTip.Tip="Choose folder">
+							Grid.Column="1"
+							Command="{Binding ChooseSystemPluginsFolderCommand}"
+							ToolTip.Tip="Choose folder">
 						<StackPanel Orientation="Horizontal">
 							<Label Classes="icon" Content="&#xe258;" />
 						</StackPanel>
@@ -72,13 +72,13 @@
 					ColumnDefinitions="*,Auto"
 					ColumnSpacing="10">
 					<TextBox x:Name="BackupPath"
-						Grid.Column="0"
-						FontFamily="Consolas, Courier New, monospace"
-						Text="{Binding BackupPath}" />
+							 Grid.Column="0"
+							 FontFamily="Consolas, Courier New, monospace"
+							 Text="{Binding BackupPath}" />
 					<Button x:Name="ChooseBackupPath"
-						Grid.Column="1"
-						Command="{Binding ChooseBackupFolderCommand}"
-						ToolTip.Tip="Choose folder">
+							Grid.Column="1"
+							Command="{Binding ChooseBackupFolderCommand}"
+							ToolTip.Tip="Choose folder">
 						<StackPanel Orientation="Horizontal">
 							<Label Classes="icon" Content="&#xe258;" />
 						</StackPanel>
@@ -95,8 +95,8 @@
 					TextWrapping="NoWrap" />
 
 				<CheckBox x:Name="CheckForCatalogUpdates"
-					Content="Check for SC4 Prop Texture Catalog database updates on application startup. Used to identify files contained in sc4pac packages."
-					IsChecked="{Binding CheckForCatalogUpdates}" />
+						  Content="Check for SC4 Prop Texture Catalog database updates on application startup. Used to identify files contained in sc4pac packages."
+						  IsChecked="{Binding CheckForCatalogUpdates}" />
 			</StackPanel>
 		</Expander>
 
@@ -107,18 +107,18 @@
 			Orientation="Horizontal"
 			Spacing="10">
 			<Button x:Name="ScanPlugins"
-				Command="{Binding ScanPluginsCommand}"
-				Content="Scan Plugins" />
+					Command="{Binding ScanPluginsCommand}"
+					Content="Scan Plugins" />
 			<StackPanel>
 				<TextBlock x:Name="ScanState" Text="{Binding ScanProgress}" />
 				<ProgressBar x:Name="ScanProgress"
-					Maximum="{Binding FilesTotal}"
-					Value="{Binding FilesProcessed}" />
+							 Maximum="{Binding FilesTotal}"
+							 Value="{Binding FilesProcessed}" />
 			</StackPanel>
 
 			<TextBlock x:Name="ScanTime"
-				VerticalAlignment="Center"
-				Text="{Binding LastScanned}" />
+					   VerticalAlignment="Center"
+					   Text="{Binding LastScanned}" />
 		</StackPanel>
 
 		<!--  Row 2 : duplicates with sc4pac  -->
@@ -164,6 +164,9 @@
 				<TextBlock TextWrapping="Wrap"
 						   Text="  2. Batch update.">
 				</TextBlock>
+				<Button x:Name="ExportModpack"
+						Command="{Binding ExportPackagesToJsonCommand}"
+						Content="Export JSON Modpack" />
 				<components:ScriptResultCollection ItemsSource="{Binding MigrationResults}" MaxHeight="500" />
 			</StackPanel>
 		</Expander>

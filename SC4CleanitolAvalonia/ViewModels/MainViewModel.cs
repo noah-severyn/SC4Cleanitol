@@ -4,18 +4,19 @@ using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Web;
 using Avalonia.Controls.Notifications;
 using Avalonia.Media;
+using Avalonia.Platform.Storage;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MsBox.Avalonia.Enums;
 using SC4CleanitolAvalonia.Models;
 using SC4CleanitolAvalonia.Services;
 using SC4CleanitolEngine;
-using static SC4CleanitolEngine.CleanitolEngine;
 
 namespace SC4CleanitolAvalonia.ViewModels;
 
@@ -214,8 +215,10 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IPicker
 
         await FindSc4pacDuplicates(foldersToScan);
 
-        var packages = await FindFilesToMigrate();
+        //Separately keep track of the packag list to add to sc4pac explicit packages. Otherwise the items in MigrationResults are removed as the old files are removed.
+        await FindFilesToMigrate();
     }
+
     /// <summary>
     /// Validate whether folder paths set in the <see cref="UserConfig"/> exist.
     /// </summary>
@@ -295,12 +298,12 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IPicker
 
 
     /// <summary>
-    /// Finds scanned files that are not already represented by an sc4pac package.
+    /// Finds scanned files that are not already represented by an sc4pac package and updates <see cref="MigrationResults"/>.
     /// </summary>
     /// <remarks>Results already returned as duplicating an existing package are excluded.</remarks>
     /// <exception cref="InvalidOperationException">Thrown when <c>ScanResults</c> is <see langword="null"/>.</exception>
     /// <returns>A list of package names that can be installed.</returns>
-    public async Task<List<string>> FindFilesToMigrate() {
+    public async Task FindFilesToMigrate() {
         if (ScanResults is null) {
             throw new InvalidOperationException("ScanResults is null. Please run a scan first.");
         }
@@ -328,7 +331,44 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IPicker
 
             MigrationResults.Add(new ScriptResult(pkg.Key, findings));
         }
-        return pkgs.Select(g => g.Key).ToList();
+    }
+
+    /// <summary>
+    /// Exports the migration results to a user specified file as a JSON modpack.
+    /// </summary>
+    [RelayCommand]
+    private async Task ExportPackagesToJson() {
+        var packages = MigrationResults.Select(g => g.ScriptName).ToList();
+        if (packages.Count == 0) {
+            dialogService.ShowNotification("No Packages Found", "No packages were found to export.", NotificationType.Warning);
+            return;
+        }
+
+        var json = new {
+            @explicit = packages,
+            channels = new[] { "https://memo33.github.io/sc4pac/channel/", "https://sc4pac.simtropolis.com/", "https://sc4evermore.github.io/sc4pac-channel/channel/" }
+        };
+
+        var saveOptions = new FilePickerSaveOptions {
+            Title = "Export JSON Modpack",
+            DefaultExtension = ".json",
+            FileTypeChoices = [
+                new FilePickerFileType("JSON Files") {
+                    Patterns = ["*.json"]
+                }
+            ],
+        };
+        var pickResult = await pickerService.SaveFileAsync(saveOptions);
+        if (pickResult is null) {
+            return;
+        }
+        var jsonFile = pickResult.Value.File?.TryGetLocalPath();
+        if (jsonFile is null) {
+            return;
+        }
+        await File.WriteAllTextAsync(jsonFile, JsonSerializer.Serialize(json, new JsonSerializerOptions { WriteIndented = true }));
+
+        dialogService.ShowNotification("Export Complete", $"Exported {packages.Count} packages to {jsonFile}.", NotificationType.Success);
     }
 
 
