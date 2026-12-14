@@ -19,7 +19,7 @@ using static SC4CleanitolEngine.CleanitolEngine;
 
 namespace SC4CleanitolAvalonia.ViewModels;
 
-internal partial class MainViewModel(ICleanitolService cleanitolService, IFolderPickerService folderPickerService, IDialogService dialogService, IConfigService configService, UserConfig config, IChecksumService checksumService, ICatalogService catalogService, ISc4pacService sc4pacService) : ObservableObject {
+internal partial class MainViewModel(ICleanitolService cleanitolService, IPickerService pickerService, IDialogService dialogService, IConfigService configService, UserConfig config, IChecksumService checksumService, ICatalogService catalogService, ISc4pacService sc4pacService) : ObservableObject {
 
     /// <summary>
     /// Parameterless constructor used only by the XAML previewer (<c>Design.DataContext</c>). Not used at runtime.
@@ -140,7 +140,7 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IFolder
     /// </summary>
     [RelayCommand]
     private async Task ChooseUserPluginsFolder() {
-        var folder = await folderPickerService.PickFolderAsync();
+        var folder = await pickerService.PickFolderAsync();
         if (folder != null) {
             UserPluginsPath = folder.Path.LocalPath;
         }
@@ -151,7 +151,7 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IFolder
     /// </summary>
     [RelayCommand]
     private async Task ChooseSystemPluginsFolder() {
-        var folder = await folderPickerService.PickFolderAsync();
+        var folder = await pickerService.PickFolderAsync();
         if (folder != null) {
             SystemPluginsPath = folder.Path.LocalPath;
         }
@@ -162,7 +162,7 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IFolder
     /// </summary>
     [RelayCommand]
     private async Task ChooseBackupFolder() {
-        var folder = await folderPickerService.PickFolderAsync();
+        var folder = await pickerService.PickFolderAsync();
         if (folder != null) {
             BackupPath = folder.Path.LocalPath;
         }

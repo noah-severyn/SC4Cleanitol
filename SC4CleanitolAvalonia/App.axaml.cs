@@ -24,7 +24,7 @@ public partial class App : Application {
         var config = cfg.Load();
 
         var mw = new MainWindow();
-        var fps = new FolderPickerService(mw);
+        var fps = new PickerService(mw);
         var cln = new CleanitolService();
         var ds = new DialogService(mw);
         var chk = new ChecksumService();
