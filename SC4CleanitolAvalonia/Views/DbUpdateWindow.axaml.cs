@@ -1,9 +1,7 @@
 using System;
-using System.Reflection;
-using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
-using Avalonia.Markup.Xaml;
+using Strings = SC4CleanitolAvalonia.Translations.Resources;
 
 namespace SC4CleanitolAvalonia.Views {
     public partial class DbUpdateWindow : Window {
@@ -12,13 +10,13 @@ namespace SC4CleanitolAvalonia.Views {
         public DbUpdateWindow(bool dbMissing, DateTime lastCheckedDate, DateTime dbUpdateDate) {
             InitializeComponent();
             if (dbMissing) {
-                Title = "Catalog Database Missing";
-                PrimaryMessageText.Text = "The SC4 Prop Texture Catalog database has not been downloaded yet. Download it now?";
-                SecondaryMessageText.Text = "The database is required to identify which files are included in sc4pac packages, enabling this application to identify installed content that can be migrated to sc4pac packages.";
+                Title = Strings.DatabaseMissingTitle;
+                PrimaryMessageText.Text = Strings.DatabaseMissingMessage;
+                SecondaryMessageText.Text = Strings.DatabaseMissingExplanation;
             } else {
-                Title = "Catalog Database Update Available";
-                PrimaryMessageText.Text = $"A newer SC4 Prop Texture Catalog database is available. Download it now?";
-                SecondaryMessageText.Text = $"Database last downloaded: {lastCheckedDate}.\nLatest Database update: {dbUpdateDate}.\n";
+                Title = Strings.DatabaseUpdateTitle;
+                PrimaryMessageText.Text = Strings.DatabaseUpdateMessage;
+                SecondaryMessageText.Text = string.Format(Strings.DatabaseUpdateExplanation, lastCheckedDate, dbUpdateDate);
             }
         }
 

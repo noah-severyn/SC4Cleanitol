@@ -3,6 +3,7 @@
 			 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 			 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 			 xmlns:vm="clr-namespace:SC4CleanitolAvalonia.ViewModels"
+			 xmlns:lang="using:SC4CleanitolAvalonia.Translations"
 			 mc:Ignorable="d"
 			 x:Class="SC4CleanitolAvalonia.Views.Components.ScriptResultItem"
 			 x:DataType="vm:MainViewModel+ScriptResult"
@@ -19,7 +20,7 @@
 					Grid.Column="1"
 					Padding="2"
 					Click="CopyPackageToClipboard"
-					ToolTip.Tip="Copy package name to clipboard">
+					ToolTip.Tip="{x:Static lang:Resources.CopyPackageToClipboardTooltip}">
 					<StackPanel Orientation="Horizontal">
 						<Label Classes="icon" Content="&#xe1ca;" />
 					</StackPanel>
@@ -34,7 +35,7 @@
 					Grid.Column="3"
 					Padding="2"
 					Command="{Binding OpenPackageInSc4pac}"
-					ToolTip.Tip="Open in sc4pac">
+					ToolTip.Tip="{x:Static lang:Resources.OpenPackageInSc4pacTooltip}">
 					<StackPanel Orientation="Horizontal">
 						<Label Classes="icon" Content="&#xe1da;" />
 					</StackPanel>
@@ -44,7 +45,7 @@
 					Padding="2"
 					Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).CleanUpFilesCommand}"
 					CommandParameter="{Binding}"
-					ToolTip.Tip="Clean up files">
+					ToolTip.Tip="{x:Static lang:Resources.CleanUpFilesTooltip}">
 					<StackPanel Orientation="Horizontal">
 						<Label Classes="icon" Content="&#xec54;" />
 					</StackPanel>

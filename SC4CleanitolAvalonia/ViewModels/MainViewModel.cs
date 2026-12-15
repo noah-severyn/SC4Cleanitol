@@ -17,6 +17,7 @@ using MsBox.Avalonia.Enums;
 using SC4CleanitolAvalonia.Models;
 using SC4CleanitolAvalonia.Services;
 using SC4CleanitolEngine;
+using Strings = SC4CleanitolAvalonia.Translations.Resources;
 
 namespace SC4CleanitolAvalonia.ViewModels;
 
@@ -79,7 +80,7 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IPicker
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(config.LastScanned))]
-    public partial string LastScanned { get; set; } = "Last scan: " + DateTime.Now.ToString();
+    public partial string LastScanned { get; set; } = Strings.LastScanned + " " + DateTime.Now.ToString();
 
     [ObservableProperty]
     public partial ObservableCollection<ScriptResult> Results { get; set; } = [];
@@ -92,16 +93,16 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IPicker
             if (FilesTotal == 0) {
                 return string.Empty;
             } else if (FilesProcessed == FilesTotal) {
-                return $"Scanned {FilesProcessed} / {FilesTotal} files";
+                return string.Format(Strings.ScanCompleted, FilesProcessed, FilesTotal);
             } else {
-                return $"Scanning {FilesProcessed} / {FilesTotal} files";
+                return string.Format(Strings.ScanProgress, FilesProcessed, FilesTotal);
             }
         }
     }
 
     public string ChangesDetected {
         get {
-            return PluginsChecksum != config.PluginsChecksum ? "Changes detected since last scan." : "No changes since last scan.";
+            return PluginsChecksum != config.PluginsChecksum ? Strings.ChecksumWithChanges : Strings.ChecksumNoChanges;
         }
     }
 
@@ -133,10 +134,10 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IPicker
                 await catalogService.DownloadAsync();
                 config.CatalogLastChecked = DateTime.Now;
                 await configService.SaveAsync(config);
-                dialogService.ShowNotification("Catalog Downloaded", "The catalog database was downloaded successfully.", NotificationType.Success);
+                dialogService.ShowNotification(Strings.DatabaseDownloadSuccessTitle, Strings.DatabaseDownloadSuccessMessage, NotificationType.Success);
             }
         } catch (Exception ex) {
-            dialogService.ShowNotification("Catalog Download Failed", $"Could not check or download the Catalog: {ex.Message}", NotificationType.Error);
+            dialogService.ShowNotification(Strings.DatabaseDownloadFailedTitle, $"{Strings.DatabaseDownloadFailedMessage} {ex.Message}", NotificationType.Error);
         }
     }
 
@@ -146,7 +147,7 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IPicker
     [RelayCommand]
     private async Task ChooseUserPluginsFolder() {
         var opts = new FolderPickerOpenOptions {
-            Title = "Select user profile plugins folder location",
+            Title = Strings.SelectUserPluginsLocation,
             SuggestedStartLocation = await pickerService.GetFolderAsync(UserPluginsPath),
             AllowMultiple = false
         };
@@ -162,7 +163,7 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IPicker
     [RelayCommand]
     private async Task ChooseSystemPluginsFolder() {
         var opts = new FolderPickerOpenOptions {
-            Title = "Select game installation plugins folder location",
+            Title = Strings.SelectSystemPluginsLocation,
             SuggestedStartLocation = await pickerService.GetFolderAsync(SystemPluginsPath),
             AllowMultiple = false
         };
@@ -179,7 +180,7 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IPicker
     private async Task ChooseBackupFolder() {
         
         var opts = new FolderPickerOpenOptions {
-            Title = "Select backup folder location",
+            Title = Strings.SelectBackupFolderLocation,
             SuggestedStartLocation = await pickerService.GetFolderAsync(BackupPath),
             AllowMultiple = false
         };
@@ -207,8 +208,8 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IPicker
     private async Task ScanPlugins() {
         var invalidFolders = ValidateFolderPaths();
         if (invalidFolders.Count > 0) {
-            var message = "The following folders were not found. Do you want to create them?\n\n" + string.Join("\n", invalidFolders);
-            var result = await dialogService.ShowMessageBoxAsync("Invalid Folder Paths", message, Icon.Error);
+            var message = Strings.InvalidFolderMessage + "\n\n" + string.Join("\n", invalidFolders);
+            var result = await dialogService.ShowMessageBoxAsync(Strings.InvalidFolderTitle, message, Icon.Error);
             if (result == ButtonResult.Yes) {
                 foreach (var folder in invalidFolders) {
                     Directory.CreateDirectory(folder);
@@ -218,7 +219,7 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IPicker
 
         await configService.SaveAsync(config);
 
-        LastScanned = "Last scan: " + DateTime.Now.ToString();
+        LastScanned = Strings.LastScanned + " " + DateTime.Now.ToString();
 
 
         var foldersToScan = new List<string> { config.UserPluginsPath, config.SystemPluginsPath };
@@ -346,7 +347,7 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IPicker
             //pkg.Key = package id, pkg = its QueryResults
             var findings = new List<Finding>();
             foreach (var val in pkg) {
-                findings.Add(new Finding() { Severity = FindingSeverity.Warning, RuleType = ScriptRule.Type.Removal, Script = pkg.Key, Item = val.FileName, MatchingFile = val.FilePath, Message = $"was found in {val.FilePath}" });
+                findings.Add(new Finding() { Severity = FindingSeverity.Warning, RuleType = ScriptRule.Type.Removal, Script = pkg.Key, Item = val.FileName, MatchingFile = val.FilePath, Message = Strings.FoundIn + " " + val.FilePath});
             }
 
             MigrationResults.Add(new ScriptResult(pkg.Key, findings));
@@ -462,7 +463,7 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IPicker
             ScriptName = scriptName;
             Findings = findings;
             IssueCount = findings.Count(i => i.Severity >= FindingSeverity.Warning);
-            IssueCountLabel = $"({IssueCount} files)";
+            IssueCountLabel = $"({IssueCount} {Strings.Files})";
             HasFindings = IssueCount > 0;
             FilesToRemoveCount = findings.Count(f => f.Severity >= FindingSeverity.Warning && f.RuleType == ScriptRule.Type.Removal);
             IsSc4pacPackage = Sc4pacPackageRegex().IsMatch(scriptName);

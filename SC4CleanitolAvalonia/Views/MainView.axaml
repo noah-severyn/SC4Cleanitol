@@ -4,6 +4,7 @@
 	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 	xmlns:engine="clr-namespace:SC4CleanitolEngine;assembly=SC4CleanitolEngine"
+	xmlns:lang="using:SC4CleanitolAvalonia.Translations"
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 	xmlns:vm="clr-namespace:SC4CleanitolAvalonia.ViewModels"
 	xmlns:components="clr-namespace:SC4CleanitolAvalonia.Views.Components"
@@ -30,7 +31,7 @@
 			</Expander.Header>
 			<StackPanel Orientation="Vertical" Spacing="4">
 
-				<Label Content="User plugins folder. This is the folder in your My Documents (or equivalent)." />
+				<Label Content="{x:Static lang:Resources.ConfigUserPlugins}" />
 				<Grid
 					Margin="0,0,0,10"
 					ColumnDefinitions="*,Auto"
@@ -49,7 +50,7 @@
 					</Button>
 				</Grid>
 
-				<Label Content="System plugins folder. This is the folder your game install location." />
+				<Label Content="{x:Static lang:Resources.ConfigSystemPlugins}" />
 				<Grid ColumnDefinitions="*,Auto" ColumnSpacing="10"
 					  Margin="0,0,0,10">
 					<TextBox x:Name="SystemPluginsPath"
@@ -66,7 +67,7 @@
 					</Button>
 				</Grid>
 
-				<Label Content="Cleanitol backup path. Location where files are moved to." />
+				<Label Content="{x:Static lang:Resources.ConfigCleanitolBackupPath}" />
 				<Grid
 					Margin="0,0,0,10"
 					ColumnDefinitions="*,Auto"
@@ -85,7 +86,7 @@
 					</Button>
 				</Grid>
 
-				<Label Content="Add additional folders to scan. Include one folder path per line." />
+				<Label Content="{x:Static lang:Resources.ConfigAdditionalFolders}" />
 				<TextBox
 					MinHeight="60"
 					Margin="0,0,0,10"
@@ -95,11 +96,11 @@
 					TextWrapping="NoWrap" />
 
 				<CheckBox x:Name="CheckForCatalogUpdates"
-						  Content="Check for SC4 Prop Texture Catalog database updates on application startup. Used to identify files contained in sc4pac packages."
+						  Content="{x:Static lang:Resources.ConfigCheckForCatalogUpdates}"
 						  IsChecked="{Binding CheckForCatalogUpdates}" />
 
 				<CheckBox x:Name="ShowApplicationHelp"
-						  Content="Show help text within the application."
+						  Content="{x:Static lang:Resources.ConfigShowApplicationHelp}"
 						  IsChecked="{Binding ShowApplicationHelp}" />
 			</StackPanel>
 		</Expander>
@@ -112,7 +113,7 @@
 			Spacing="10">
 			<Button x:Name="ScanPlugins"
 					Command="{Binding ScanPluginsCommand}"
-					Content="Scan Plugins" />
+					Content="{x:Static lang:Resources.ScanPlugins}" />
 			<StackPanel>
 				<TextBlock x:Name="ScanState" Text="{Binding ScanProgress}" />
 				<ProgressBar x:Name="ScanProgress"
@@ -131,11 +132,11 @@
 			Margin="10"
 			HorizontalAlignment="Stretch">
 			<Expander.Header>
-				<components:ExpanderHeader Icon="&#xe2d2;" Title="1:  Duplicates with installed sc4pac packages" Count="{Binding FilesToRemoveCount}" />
+				<components:ExpanderHeader Icon="&#xe2d2;" Title="{x:Static lang:Resources.DuplicateHeader}" Count="{Binding FilesToRemoveCount}" />
 			</Expander.Header>
 			<StackPanel Orientation="Vertical" Spacing="4">
 				<TextBlock TextWrapping="Wrap" IsVisible="{Binding ShowApplicationHelp}">
-					<Run Text="These files are duplicated with a package you have already installed in sc4pac. Files are moved to " />
+					<Run Text="{x:Static lang:Resources.DuplicateHelpPhrase1}" />
 					<InlineUIContainer>
 						<Button
 							Classes="link"
@@ -144,7 +145,7 @@
 							<TextBlock Text="{Binding BackupPath}" />
 						</Button>
 					</InlineUIContainer>
-					<Run Text=", preserving the folder structure. To undo these changes, copy these files back into Plugins." />
+					<Run Text="{x:Static lang:Resources.DuplicateHelpPhrase2}" />
 				</TextBlock>
 				<components:ScriptResultCollection ItemsSource="{Binding Results}" MaxHeight="500" />
 			</StackPanel>
@@ -156,25 +157,26 @@
 			Margin="10"
 			HorizontalAlignment="Stretch">
 			<Expander.Header>
-				<components:ExpanderHeader Icon="&#xe882;" Title="2:  Packages that can be migrated to sc4pac" Count="{Binding MigrationResults.Count}" />
+				<components:ExpanderHeader Icon="&#xe882;" Title="{x:Static lang:Resources.MigrationHeader}" Count="{Binding MigrationResults.Count}" />
 			</Expander.Header>
 			<StackPanel Orientation="Vertical" Spacing="4">
 				<TextBlock TextWrapping="Wrap"
 						   IsVisible="{Binding ShowApplicationHelp}"
-						   Text="These files were installed manually and can be migrated to a sc4pac package. Choose to install these packages manually one by one or all together in a batch.">
+						   Text="{x:Static lang:Resources.MigrationInstructions}">
 				</TextBlock>
 				<TextBlock TextWrapping="Wrap"
 						   IsVisible="{Binding ShowApplicationHelp}"
-						   Text="  1. Manually: Open each item in sc4pac using the package icon, star it in sc4pac, then clean up the files here.">
+						   Padding="0,0,0,4"
+						   Text="{x:Static lang:Resources.MigrationInstructionsStep1}">
 				</TextBlock>
 				<TextBlock TextWrapping="Wrap"
 						   IsVisible="{Binding ShowApplicationHelp}"
-						   Text="  2. Batch: Export your modpack, then clean up files here. Import the modpack in sc4pac from My Plugins → Import → Open JSON file.">
+						   Text="{x:Static lang:Resources.MigrationInstructionsStep2}">
 				</TextBlock>
 				<Button x:Name="ExportModpack"
 						IsEnabled="{Binding !!MigrationResults.Count}"
 						Command="{Binding ExportPackagesToJsonCommand}"
-						Content="Export JSON Modpack" />
+						Content="{x:Static lang:Resources.ExportModpack}" />
 				<components:ScriptResultCollection ItemsSource="{Binding MigrationResults}" MaxHeight="500" />
 			</StackPanel>
 		</Expander>
@@ -185,7 +187,7 @@
 			Margin="10"
 			HorizontalAlignment="Stretch">
 			<Expander.Header>
-				<components:ExpanderHeader Icon="&#xec54;" Title="3:  Cleanup of non-sc4pac items" />
+				<components:ExpanderHeader Icon="&#xec54;" Title="{x:Static lang:Resources.CleanupHeader}" />
 			</Expander.Header>
 		</Expander>
 	</Grid>

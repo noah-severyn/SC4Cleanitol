@@ -20,4 +20,19 @@
   <ItemGroup>
     <ProjectReference Include="..\SC4CleanitolEngine\SC4CleanitolEngine.csproj" />
   </ItemGroup>
+
+  <ItemGroup>
+    <Compile Update="Translations\Resources.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Resources.resx</DependentUpon>
+    </Compile>
+  </ItemGroup>
+
+	<ItemGroup>
+		<EmbeddedResource Update="Translations\Resources.resx">
+			<Generator>PublicResXFileCodeGenerator</Generator>
+			<LastGenOutput>Resources.Designer.cs</LastGenOutput>
+		</EmbeddedResource>
+	</ItemGroup>
 </Project>

@@ -7,6 +7,7 @@ using SC4CleanitolAvalonia.Services;
 using SC4CleanitolAvalonia.ViewModels;
 using SC4CleanitolAvalonia.Views;
 using SC4CleanitolEngine;
+using System.Globalization;
 
 namespace SC4CleanitolAvalonia;
 
@@ -19,6 +20,8 @@ public partial class App : Application {
         // Line below is needed to remove Avalonia data validation.
         // Without this line you will get duplicate validations from both Avalonia and CT
         //BindingPlugins.DataValidators.RemoveAt(0);
+
+        Translations.Resources.Culture = new CultureInfo("en-US");
 
         var cfg = new ConfigService();
         var config = cfg.Load();
