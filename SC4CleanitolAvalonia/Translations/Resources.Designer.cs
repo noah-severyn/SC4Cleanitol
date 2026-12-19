@@ -79,6 +79,15 @@ namespace SC4CleanitolAvalonia.Translations {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Cleanitol Script.
+        /// </summary>
+        public static string CleanitolHeader {
+            get {
+                return ResourceManager.GetString("CleanitolHeader", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Clean up files.
         /// </summary>
         public static string CleanUpFilesTooltip {
@@ -376,6 +385,15 @@ namespace SC4CleanitolAvalonia.Translations {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Open folder picker.
+        /// </summary>
+        public static string OpenFolderPicker {
+            get {
+                return ResourceManager.GetString("OpenFolderPicker", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Open package in sc4pac.
         /// </summary>
         public static string OpenPackageInSc4pacTooltip {
@@ -417,6 +435,15 @@ namespace SC4CleanitolAvalonia.Translations {
         public static string SelectBackupFolderLocation {
             get {
                 return ResourceManager.GetString("SelectBackupFolderLocation", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Select a Cleanitol script.
+        /// </summary>
+        public static string SelectCleanitolScript {
+            get {
+                return ResourceManager.GetString("SelectCleanitolScript", resourceCulture);
             }
         }
         

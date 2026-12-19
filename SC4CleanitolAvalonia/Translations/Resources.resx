@@ -63,6 +63,9 @@
 	<data name="InvalidFolderMessage" xml:space="preserve">
 		<value>The following folders were not found. Do you want to create them?</value>
 	</data>
+	<data name="OpenFolderPicker" xml:space="preserve">
+		<value>Open folder picker</value>
+	</data>
 	
 	
 	<!-- Main window: scan status -->
@@ -83,6 +86,15 @@
 	</data>
 	<data name="ChecksumNoChanges" xml:space="preserve">
 		<value>No changes detected since last scan.</value>
+	</data>
+	
+	
+	<!-- Main window: cleanitol scripts -->
+	<data name="SelectCleanitolScript" xml:space="preserve">
+		<value>Select a Cleanitol script</value>
+	</data>
+	<data name="CleanitolHeader" xml:space="preserve">
+		<value>Cleanitol Script</value>
 	</data>
 	
 	

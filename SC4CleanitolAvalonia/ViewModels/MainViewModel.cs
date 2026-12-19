@@ -83,6 +83,17 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IPicker
     public partial string LastScanned { get; set; } = Strings.LastScanned + " " + DateTime.Now.ToString();
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CleanitolScriptHeader))]
+    public partial string CleanitolScriptPath { get; set; } = string.Empty;
+
+    public string CleanitolScriptHeader {
+        get {
+            return Strings.CleanitolHeader + ": " + Path.GetFileName(CleanitolScriptPath);
+        }
+    }
+        
+
+    [ObservableProperty]
     public partial ObservableCollection<ScriptResult> Results { get; set; } = [];
 
     [ObservableProperty]
@@ -109,6 +120,8 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IPicker
     public int TgisProcessed { get; private set; }
 
     public ScanResult? ScanResults { get; private set; }
+
+    public RunResult? CleanitolResults { get; private set; }
 
     public List<RunResult>? RunResults { get; private set; }
 
@@ -188,6 +201,30 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IPicker
         if (folder != null) {
             BackupPath = folder.Path.LocalPath;
         }
+    }
+
+    [RelayCommand]
+    private async Task ChooseCleanitolScriptPath() {
+        var opts = new FilePickerOpenOptions {
+            Title = Strings.SelectCleanitolScript,
+            SuggestedStartLocation = await pickerService.GetFolderAsync(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)),
+            AllowMultiple = false,
+            FileTypeFilter = [
+                new FilePickerFileType("Cleanitol Scripts") {
+                    Patterns = ["*.txt"]
+                }
+            ]
+        };
+        var file = await pickerService.PickFileAsync(opts);
+        if (file != null) {
+            CleanitolScriptPath = file.Path.LocalPath;
+        }
+    }
+
+    [RelayCommand]
+    private async Task RunScript() {
+        
+        CleanitolResults = await cleanitolService.RunAsync(CleanitolScriptPath);
     }
 
     /// <summary>

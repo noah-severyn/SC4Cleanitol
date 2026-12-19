@@ -20,7 +20,7 @@
 		<vm:MainViewModel />
 	</Design.DataContext>
 
-	<Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto">
+	<Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto">
 		<!--  Row 0 : Configuration  -->
 		<Expander
 			Grid.Row="0"
@@ -43,7 +43,7 @@
 					<Button x:Name="ChooseUserPluginsPath"
 							Grid.Column="1"
 							Command="{Binding ChooseUserPluginsFolderCommand}"
-							ToolTip.Tip="Choose folder">
+							ToolTip.Tip="{x:Static lang:Resources.OpenFolderPicker}">
 						<StackPanel Orientation="Horizontal">
 							<Label Classes="icon" Content="&#xe258;" />
 						</StackPanel>
@@ -60,7 +60,7 @@
 					<Button x:Name="ChooseSystemPluginsPath"
 							Grid.Column="1"
 							Command="{Binding ChooseSystemPluginsFolderCommand}"
-							ToolTip.Tip="Choose folder">
+							ToolTip.Tip="{x:Static lang:Resources.OpenFolderPicker}">
 						<StackPanel Orientation="Horizontal">
 							<Label Classes="icon" Content="&#xe258;" />
 						</StackPanel>
@@ -79,7 +79,7 @@
 					<Button x:Name="ChooseBackupPath"
 							Grid.Column="1"
 							Command="{Binding ChooseBackupFolderCommand}"
-							ToolTip.Tip="Choose folder">
+							ToolTip.Tip="{x:Static lang:Resources.OpenFolderPicker}">
 						<StackPanel Orientation="Horizontal">
 							<Label Classes="icon" Content="&#xe258;" />
 						</StackPanel>
@@ -126,9 +126,39 @@
 					   Text="{Binding LastScanned}" />
 		</StackPanel>
 
-		<!--  Row 2 : duplicates with sc4pac  -->
+		<!-- Row 2 : regular cleanitol scripts -->
 		<Expander
 			Grid.Row="2"
+			Margin="10"
+			HorizontalAlignment="Stretch">
+			<Expander.Header>
+				<components:ExpanderHeader Icon="&#xeb7a;" Title="{Binding CleanitolScriptHeader}" Count="{Binding CleanitolResults.Findings.Count}" />
+			</Expander.Header>
+			<StackPanel Orientation="Vertical" Spacing="4">
+
+				<Label Content="{x:Static lang:Resources.SelectCleanitolScript}" />
+				<Grid ColumnDefinitions="*,Auto" ColumnSpacing="10"
+					  Margin="0,0,0,10">
+					<TextBox x:Name="CleanitolScriptPath"
+							 Grid.Column="0"
+							 FontFamily="Consolas, Courier New, monospace"
+							 Text="{Binding CleanitolScriptPath}" />
+					<Button x:Name="ChooseCleanitolScriptPath"
+							Grid.Column="1"
+							Command="{Binding ChooseCleanitolScriptPathCommand}"
+							ToolTip.Tip="{x:Static lang:Resources.OpenFolderPicker}">
+						<StackPanel Orientation="Horizontal">
+							<Label Classes="icon" Content="&#xe258;" />
+						</StackPanel>
+					</Button>
+				</Grid>
+				<components:ScriptResultCollection ItemsSource="{Binding Results}" MaxHeight="500" />
+			</StackPanel>
+		</Expander>
+
+		<!--  Row 3 : duplicates with sc4pac  -->
+		<Expander
+			Grid.Row="3"
 			Margin="10"
 			HorizontalAlignment="Stretch">
 			<Expander.Header>
@@ -141,19 +171,23 @@
 						<Button
 							Classes="link"
 							Command="{Binding OpenBackupFolderCommand}"
-							ToolTip.Tip="Open folder">
+							ToolTip.Tip="{x:Static lang:Resources.OpenFolderPicker}">
 							<TextBlock Text="{Binding BackupPath}" />
 						</Button>
 					</InlineUIContainer>
 					<Run Text="{x:Static lang:Resources.DuplicateHelpPhrase2}" />
 				</TextBlock>
+				<Button x:Name="RunCleanitol"
+						IsEnabled="{Binding !!MigrationResults.Count}"
+						Command="{Binding ExportPackagesToJsonCommand}"
+						Content="{x:Static lang:Resources.ExportModpack}" />
 				<components:ScriptResultCollection ItemsSource="{Binding Results}" MaxHeight="500" />
 			</StackPanel>
 		</Expander>
 
-		<!--- Row 3: items that can be migrated to sc4pac -->
+		<!--- Row 4: items that can be migrated to sc4pac -->
 		<Expander
-			Grid.Row="3"
+			Grid.Row="4"
 			Margin="10"
 			HorizontalAlignment="Stretch">
 			<Expander.Header>
@@ -181,9 +215,9 @@
 			</StackPanel>
 		</Expander>
 
-		<!--- Row 4: final cleanup -->
+		<!--- Row 5: final cleanup -->
 		<Expander
-			Grid.Row="4"
+			Grid.Row="5"
 			Margin="10"
 			HorizontalAlignment="Stretch">
 			<Expander.Header>
