@@ -3,10 +3,25 @@
     <TargetFramework>net11.0</TargetFramework>
     <Nullable>enable</Nullable>
     <LangVersion>latest</LangVersion>
+    <Title>SC4Cleanitol</Title>
+    <Company />
+    <Authors>Noah Severyn</Authors>
+    <Copyright>2027</Copyright>
+    <PackageProjectUrl>https://github.com/noah-severyn/SC4Cleanitol</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/noah-severyn/SC4Cleanitol</RepositoryUrl>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <NeutralLanguage>en-US</NeutralLanguage>
   </PropertyGroup>
 
   <ItemGroup>
     <AvaloniaResource Include="Assets\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\README.md">
+      <Pack>True</Pack>
+      <PackagePath>\</PackagePath>
+    </None>
   </ItemGroup>
 
   <ItemGroup>
