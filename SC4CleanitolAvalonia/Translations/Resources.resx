@@ -26,6 +26,9 @@
 	<data name="No" xml:space="preserve">
 		<value>No</value>
 	</data>
+	<data name="NoneSelected" xml:space="preserve">
+		<value>None selected</value>
+	</data>
 	
 	
 	<!-- Main window: configuration -->
@@ -92,6 +95,9 @@
 	<!-- Main window: cleanitol scripts -->
 	<data name="SelectCleanitolScript" xml:space="preserve">
 		<value>Select a Cleanitol script</value>
+	</data>
+	<data name="RunCleanitolScript" xml:space="preserve">
+		<value>Run Cleanitol script</value>
 	</data>
 	<data name="CleanitolHeader" xml:space="preserve">
 		<value>Cleanitol Script</value>
@@ -169,7 +175,8 @@
 		<value>A newer SC4 Prop Texture Catalog database is available. Download it now?</value>
 	</data>
 	<data name="DatabaseUpdateExplanation" xml:space="preserve">
-		<value>Database last downloaded: {0}.\nLatest Database update: {1}.\n</value>
+		<value>Database last downloaded: {0}.
+		Latest Database update: {1}.</value>
 	</data>
 	
 	<data name="DatabaseDownloadSuccessTitle" xml:space="preserve">

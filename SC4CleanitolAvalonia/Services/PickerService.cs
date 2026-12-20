@@ -35,7 +35,11 @@ internal class PickerService(Window w) : IPickerService {
     public async Task<IStorageFile?> PickFileAsync(FilePickerOpenOptions options) {
         var storage = _window.StorageProvider;
         var file = await storage.OpenFilePickerAsync(options);
-        return file?[0];
+        if (file.Count == 0) {
+            return null;
+        } else {
+            return file?[0];
+        }
     }
 
     /// <inheritdoc/>

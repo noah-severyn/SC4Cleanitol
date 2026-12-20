@@ -232,7 +232,8 @@ namespace SC4CleanitolAvalonia.Translations {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Database last downloaded: {0}.\nLatest Database update: {1}.\n.
+        ///   Looks up a localized string similar to Database last downloaded: {0}.
+        ///		Latest Database update: {1}..
         /// </summary>
         public static string DatabaseUpdateExplanation {
             get {
@@ -385,6 +386,15 @@ namespace SC4CleanitolAvalonia.Translations {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to None selected.
+        /// </summary>
+        public static string NoneSelected {
+            get {
+                return ResourceManager.GetString("NoneSelected", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Open folder picker.
         /// </summary>
         public static string OpenFolderPicker {
@@ -399,6 +409,15 @@ namespace SC4CleanitolAvalonia.Translations {
         public static string OpenPackageInSc4pacTooltip {
             get {
                 return ResourceManager.GetString("OpenPackageInSc4pacTooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Run Cleanitol script.
+        /// </summary>
+        public static string RunCleanitolScript {
+            get {
+                return ResourceManager.GetString("RunCleanitolScript", resourceCulture);
             }
         }
         

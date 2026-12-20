@@ -132,7 +132,7 @@
 			Margin="10"
 			HorizontalAlignment="Stretch">
 			<Expander.Header>
-				<components:ExpanderHeader Icon="&#xeb7a;" Title="{Binding CleanitolScriptHeader}" Count="{Binding CleanitolResults.Findings.Count}" />
+				<components:ExpanderHeader Icon="&#xeb7a;" Title="{Binding CleanitolScriptHeader}" Count="{Binding CleanitolResultsCount}" />
 			</Expander.Header>
 			<StackPanel Orientation="Vertical" Spacing="4">
 
@@ -152,7 +152,11 @@
 						</StackPanel>
 					</Button>
 				</Grid>
-				<components:ScriptResultCollection ItemsSource="{Binding Results}" MaxHeight="500" />
+				<Button x:Name="RunCleanitol"
+						IsEnabled="{Binding !!CleanitolScriptPath}"
+						Command="{Binding RunCleanitolScriptCommand}"
+						Content="{x:Static lang:Resources.RunCleanitolScript}" />
+				<components:ScriptResultCollection ItemsSource="{Binding CleanitolResults}" MaxHeight="500" />
 			</StackPanel>
 		</Expander>
 
@@ -177,10 +181,6 @@
 					</InlineUIContainer>
 					<Run Text="{x:Static lang:Resources.DuplicateHelpPhrase2}" />
 				</TextBlock>
-				<Button x:Name="RunCleanitol"
-						IsEnabled="{Binding !!MigrationResults.Count}"
-						Command="{Binding ExportPackagesToJsonCommand}"
-						Content="{x:Static lang:Resources.ExportModpack}" />
 				<components:ScriptResultCollection ItemsSource="{Binding Results}" MaxHeight="500" />
 			</StackPanel>
 		</Expander>

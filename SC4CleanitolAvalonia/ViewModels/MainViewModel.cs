@@ -84,14 +84,17 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IPicker
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CleanitolScriptHeader))]
-    public partial string CleanitolScriptPath { get; set; } = string.Empty;
+    public partial string? CleanitolScriptPath { get; set; }
 
     public string CleanitolScriptHeader {
         get {
-            return Strings.CleanitolHeader + ": " + Path.GetFileName(CleanitolScriptPath);
+            return Strings.CleanitolHeader + ": " + (Path.GetFileName(CleanitolScriptPath) ?? Strings.NoneSelected);
         }
     }
-        
+
+
+    [ObservableProperty]
+    public partial ObservableCollection<ScriptResult> CleanitolResults { get; set; } = [];
 
     [ObservableProperty]
     public partial ObservableCollection<ScriptResult> Results { get; set; } = [];
@@ -121,9 +124,11 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IPicker
 
     public ScanResult? ScanResults { get; private set; }
 
-    public RunResult? CleanitolResults { get; private set; }
+    //public List<RunResult>? CleanitolResults { get; private set; }
 
-    public List<RunResult>? RunResults { get; private set; }
+    //public List<RunResult>? RunResults { get; private set; }
+
+    public int CleanitolResultsCount => CleanitolResults.Sum(r => r.Findings.Count);
 
     public int FilesToRemoveCount => Results.Sum(r => r.FilesToRemoveCount);
 
@@ -203,30 +208,6 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IPicker
         }
     }
 
-    [RelayCommand]
-    private async Task ChooseCleanitolScriptPath() {
-        var opts = new FilePickerOpenOptions {
-            Title = Strings.SelectCleanitolScript,
-            SuggestedStartLocation = await pickerService.GetFolderAsync(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)),
-            AllowMultiple = false,
-            FileTypeFilter = [
-                new FilePickerFileType("Cleanitol Scripts") {
-                    Patterns = ["*.txt"]
-                }
-            ]
-        };
-        var file = await pickerService.PickFileAsync(opts);
-        if (file != null) {
-            CleanitolScriptPath = file.Path.LocalPath;
-        }
-    }
-
-    [RelayCommand]
-    private async Task RunScript() {
-        
-        CleanitolResults = await cleanitolService.RunAsync(CleanitolScriptPath);
-    }
-
     /// <summary>
     /// Opens <see cref="BackupPath"/> in the default folder explorer. Does nothing if the folder does not exist.
     /// </summary>
@@ -304,6 +285,45 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IPicker
 
 
     /// <summary>
+    /// Opens a file picker and sets <see cref="CleanitolScriptPath"/>.
+    /// </summary>
+    [RelayCommand]
+    private async Task ChooseCleanitolScriptPath() {
+        var opts = new FilePickerOpenOptions {
+            Title = Strings.SelectCleanitolScript,
+            //SuggestedStartLocation = await pickerService.GetFolderAsync(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)),
+            AllowMultiple = false,
+            FileTypeFilter = [
+                new FilePickerFileType("Cleanitol Scripts") {
+                    Patterns = ["*.txt"]
+                }
+            ]
+        };
+        var file = await pickerService.PickFileAsync(opts);
+        if (file != null) {
+            CleanitolScriptPath = file.Path.LocalPath;
+        }
+    }
+
+    /// <summary>
+    /// Runs the Cleanitol script and stores the results to <see cref="CleanitolResults"/>.
+    /// </summary>
+    [RelayCommand]
+    private async Task RunCleanitolScript() {
+        if (CleanitolScriptPath is null) {
+            return;
+        }
+        if (ScanResults is null) {
+            await ScanPlugins();
+        }
+        CleanitolResults?.Clear();
+        var results = await cleanitolService.RunAsync(CleanitolScriptPath);
+        CleanitolResults?.Add(new ScriptResult(results.ScriptName, results.Findings));
+    }
+
+
+
+    /// <summary>
     /// Find files that are duplicated with an installed sc4pac package.
     /// </summary>
     /// <param name="foldersToScan">List of folders to scan for sc4pac packages.</param>
@@ -328,12 +348,11 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IPicker
             }
             var pkg = ExtractPackageIdFromFolder(folder);
             var result = await cleanitolService.RunAsync(pkg, filesToFind);
-            var findings = result.Findings.ToList();
 
             //Exclude all packages that have a finding with a file size of 0 bytes; these are symlinked DLLs installed by sc4pac, and are the only items installed by sc4pac outside of the standard folders
-            bool hasSymlinkedDll = findings.Any(f => f.MatchingFile is not null && new FileInfo(f.MatchingFile).Length == 0);
+            bool hasSymlinkedDll = result.Findings.Any(f => f.MatchingFile is not null && new FileInfo(f.MatchingFile).Length == 0);
             if (!hasSymlinkedDll) {
-                Results.Add(new ScriptResult(pkg, findings));
+                Results.Add(new ScriptResult(pkg, result.Findings));
                 OnPropertyChanged(nameof(FilesToRemoveCount));
             }
         }
@@ -496,9 +515,9 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IPicker
         [GeneratedRegex(@"^[a-z0-9]+(?:-[a-z0-9]+)*$")]
         private static partial Regex Sc4pacPackageRegex();
 
-        public ScriptResult(string scriptName, List<Finding> findings) {
+        public ScriptResult(string scriptName, IEnumerable<Finding> findings) {
             ScriptName = scriptName;
-            Findings = findings;
+            Findings = findings.ToList();
             IssueCount = findings.Count(i => i.Severity >= FindingSeverity.Warning);
             IssueCountLabel = $"({IssueCount} {Strings.Files})";
             HasFindings = IssueCount > 0;
