@@ -88,6 +88,7 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IPicker
     [NotifyPropertyChangedFor(nameof(IsDuplicatesSelected))]
     [NotifyPropertyChangedFor(nameof(IsMigrationSelected))]
     [NotifyPropertyChangedFor(nameof(IsCleanupSelected))]
+    [NotifyPropertyChangedFor(nameof(IsAboutSelected))]
     public partial int SelectedSectionIndex { get; set; }
 
     public bool IsConfigurationSelected => SelectedSectionIndex == 0;
@@ -95,6 +96,7 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IPicker
     public bool IsDuplicatesSelected => SelectedSectionIndex == 2;
     public bool IsMigrationSelected => SelectedSectionIndex == 3;
     public bool IsCleanupSelected => SelectedSectionIndex == 4;
+    public bool IsAboutSelected => SelectedSectionIndex == 5;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CleanitolScriptHeader))]
@@ -331,8 +333,10 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IPicker
             await ScanPlugins();
         }
         CleanitolResults?.Clear();
+        OnPropertyChanged(nameof(CleanitolResultsCount));
         var results = await cleanitolService.RunAsync(CleanitolScriptPath);
         CleanitolResults?.Add(new ScriptResult(results.ScriptName, results.Findings));
+        OnPropertyChanged(nameof(CleanitolResultsCount));
     }
 
 

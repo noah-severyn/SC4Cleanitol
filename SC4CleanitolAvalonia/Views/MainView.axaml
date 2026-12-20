@@ -35,18 +35,21 @@
 						<StackPanel Orientation="Horizontal" Spacing="12">
 							<Label Classes="icon" Content="&#xeb7a;" />
 							<TextBlock VerticalAlignment="Center" Text="Cleanitol" />
+							<components:CountBadge Count="{Binding CleanitolResultsCount}" />
 						</StackPanel>
 					</ListBoxItem>
 					<ListBoxItem Padding="12,10">
 						<StackPanel Orientation="Horizontal" Spacing="12">
 							<Label Classes="icon" Content="&#xe2d2;" />
 							<TextBlock VerticalAlignment="Center" Text="Duplicates" />
+							<components:CountBadge Count="{Binding FilesToRemoveCount}" />
 						</StackPanel>
 					</ListBoxItem>
 					<ListBoxItem Padding="12,10">
 						<StackPanel Orientation="Horizontal" Spacing="12">
 							<Label Classes="icon" Content="&#xe882;" />
 							<TextBlock VerticalAlignment="Center" Text="Migration" />
+							<components:CountBadge Count="{Binding MigrationResults.Count}" />
 						</StackPanel>
 					</ListBoxItem>
 					<ListBoxItem Padding="12,10">
@@ -55,12 +58,38 @@
 							<TextBlock VerticalAlignment="Center" Text="Cleanup" />
 						</StackPanel>
 					</ListBoxItem>
+					<ListBoxItem Padding="12,10">
+						<StackPanel Orientation="Horizontal" Spacing="12">
+							<Label Classes="icon" Content="&#xe3e8;" />
+							<TextBlock VerticalAlignment="Center" Text="About" />
+						</StackPanel>
+					</ListBoxItem>
 				</ListBox>
 			</StackPanel>
 		</SplitView.Pane>
 		<SplitView.Content>
 			<Grid Margin="10" RowDefinitions="Auto,*">
-				<!--  Row 0 : Configuration  -->
+				<StackPanel
+					Grid.Row="0"
+					Margin="10"
+					Orientation="Horizontal"
+					Spacing="10">
+					<Button x:Name="ScanPlugins"
+							Command="{Binding ScanPluginsCommand}"
+							Content="{x:Static lang:Resources.ScanPlugins}" />
+					<StackPanel>
+						<TextBlock x:Name="ScanState" Text="{Binding ScanProgress}" />
+						<ProgressBar x:Name="ScanProgress"
+									 Maximum="{Binding FilesTotal}"
+									 Value="{Binding FilesProcessed}" />
+					</StackPanel>
+
+					<TextBlock x:Name="ScanTime"
+							   VerticalAlignment="Center"
+							   Text="{Binding LastScanned}" />
+				</StackPanel>
+
+				<!--  Configuration  -->
 				<StackPanel
 					Grid.Row="1"
 					IsVisible="{Binding IsConfigurationSelected}"
@@ -143,28 +172,7 @@
 					</StackPanel>
 				</StackPanel>
 
-				<!--  Row 1 : scan status  -->
-				<StackPanel
-					Grid.Row="0"
-					Margin="10"
-					Orientation="Horizontal"
-					Spacing="10">
-					<Button x:Name="ScanPlugins"
-							Command="{Binding ScanPluginsCommand}"
-							Content="{x:Static lang:Resources.ScanPlugins}" />
-					<StackPanel>
-						<TextBlock x:Name="ScanState" Text="{Binding ScanProgress}" />
-						<ProgressBar x:Name="ScanProgress"
-									 Maximum="{Binding FilesTotal}"
-									 Value="{Binding FilesProcessed}" />
-					</StackPanel>
-
-					<TextBlock x:Name="ScanTime"
-							   VerticalAlignment="Center"
-							   Text="{Binding LastScanned}" />
-				</StackPanel>
-
-				<!-- Row 2 : regular cleanitol scripts -->
+				<!-- Cleanitol scripts -->
 				<Grid
 					Grid.Row="1"
 					IsVisible="{Binding IsCleanitolSelected}"
@@ -198,7 +206,7 @@
 					<components:ScriptResultCollection Grid.Row="1" Margin="0,8,0,8" ItemsSource="{Binding CleanitolResults}" />
 				</Grid>
 
-				<!--  Row 3 : duplicates with sc4pac  -->
+				<!--  Duplicates with sc4pac  -->
 				<Grid
 					Grid.Row="1"
 					IsVisible="{Binding IsDuplicatesSelected}"
@@ -222,7 +230,7 @@
 					<components:ScriptResultCollection Grid.Row="1" Margin="0,8,0,8" ItemsSource="{Binding Results}" />
 				</Grid>
 
-				<!--- Row 4: items that can be migrated to sc4pac -->
+				<!--- Items that can be migrated to sc4pac -->
 				<Grid
 					Grid.Row="1"
 					IsVisible="{Binding IsMigrationSelected}"
@@ -253,7 +261,7 @@
 					<components:ScriptResultCollection Grid.Row="1" Margin="0,8,0,8" ItemsSource="{Binding MigrationResults}" />
 				</Grid>
 
-				<!--- Row 5: final cleanup -->
+				<!--- Final cleanup -->
 				<StackPanel
 					Grid.Row="1"
 					IsVisible="{Binding IsCleanupSelected}"
