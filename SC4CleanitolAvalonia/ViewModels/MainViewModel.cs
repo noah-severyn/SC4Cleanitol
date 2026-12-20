@@ -511,8 +511,7 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IPicker
     }
 
     public partial class ScriptResult {
-        //sc4pac regexes: https://github.com/memo33/sc4pac-actions/blob/main/src/lint.py#L256C38-L256C62
-        [GeneratedRegex(@"^[a-z0-9]+(?:-[a-z0-9]+)*$")]
+        [GeneratedRegex(@"^[a-z0-9-]+:[a-z0-9-]+$")]
         private static partial Regex Sc4pacPackageRegex();
 
         public ScriptResult(string scriptName, IEnumerable<Finding> findings) {
