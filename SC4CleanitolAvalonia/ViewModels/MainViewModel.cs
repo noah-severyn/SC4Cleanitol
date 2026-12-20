@@ -83,6 +83,20 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IPicker
     public partial string LastScanned { get; set; } = Strings.LastScanned + " " + DateTime.Now.ToString();
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsConfigurationSelected))]
+    [NotifyPropertyChangedFor(nameof(IsCleanitolSelected))]
+    [NotifyPropertyChangedFor(nameof(IsDuplicatesSelected))]
+    [NotifyPropertyChangedFor(nameof(IsMigrationSelected))]
+    [NotifyPropertyChangedFor(nameof(IsCleanupSelected))]
+    public partial int SelectedSectionIndex { get; set; }
+
+    public bool IsConfigurationSelected => SelectedSectionIndex == 0;
+    public bool IsCleanitolSelected => SelectedSectionIndex == 1;
+    public bool IsDuplicatesSelected => SelectedSectionIndex == 2;
+    public bool IsMigrationSelected => SelectedSectionIndex == 3;
+    public bool IsCleanupSelected => SelectedSectionIndex == 4;
+
+    [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CleanitolScriptHeader))]
     public partial string? CleanitolScriptPath { get; set; }
 
