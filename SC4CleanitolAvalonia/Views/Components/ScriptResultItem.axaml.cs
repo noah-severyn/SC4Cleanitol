@@ -11,7 +11,7 @@ namespace SC4CleanitolAvalonia.Views.Components {
         }
 
         private async void CopyPackageToClipboard(object? sender, RoutedEventArgs e) {
-            if (DataContext is not MainViewModel.ScriptResult result) {
+            if (DataContext is not ScriptResultViewModel result) {
                 throw new InvalidOperationException("ScriptResultItem requires a ScriptResult data context.");
             }
 
