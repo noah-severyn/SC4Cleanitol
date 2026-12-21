@@ -55,7 +55,7 @@
 			</Grid>
 		</Expander.Header>
 		<!--  Inner list of findings  -->
-		<ItemsControl ItemsSource="{Binding FindingDisplayItems}">
+		<ItemsControl ItemsSource="{Binding ScriptFindings}">
 			<ItemsControl.ItemTemplate>
 				<DataTemplate>
 					<Grid
@@ -75,6 +75,7 @@
 						<!--  Item (filename / rule)  -->
 						<SelectableTextBlock
 							Grid.Column="1"
+							IsVisible="{Binding IsItemVisible}"
 							VerticalAlignment="Center"
 							FontFamily="Consolas, Courier New, monospace"
 							Text="{Binding Item}" />
@@ -83,6 +84,8 @@
 						<SelectableTextBlock
 							Grid.Column="2"
 							VerticalAlignment="Center"
+							FontSize="{Binding FontSize}"
+							TextDecorations="{Binding TextDecor}"
 							Text="{Binding Message}"
 							TextWrapping="Wrap" />
 

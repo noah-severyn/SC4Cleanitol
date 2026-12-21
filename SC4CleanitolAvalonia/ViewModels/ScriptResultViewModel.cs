@@ -9,10 +9,8 @@ using Strings = SC4CleanitolAvalonia.Translations.Resources;
 
 namespace SC4CleanitolAvalonia.ViewModels {
     /// <summary>
-    /// Represents the results of an executed script.
+    /// Contains all the properties needed for the display of the results of a Cleanitol script run.
     /// </summary>
-    /// <remarks>Contains script findings, issue and removal counts, and display information used by the
-    /// UI.</remarks>
     public partial class ScriptResultViewModel {
         [GeneratedRegex(@"^[a-z0-9-]+:[a-z0-9-]+$")]
         private static partial Regex Sc4pacPackageRegex();
@@ -24,7 +22,7 @@ namespace SC4CleanitolAvalonia.ViewModels {
             IssueCountLabel = $"({IssueCount} {Strings.Files})";
             HasFindings = IssueCount > 0;
             IsSc4pacPackage = Sc4pacPackageRegex().IsMatch(scriptName);
-            FindingDisplayItems = findings.Select(f => new FindingDisplayItem(f)).ToList();
+            ScriptFindings = findings.Select(f => new ScriptFindingViewModel(f)).ToList();
         }
 
         /// <summary>
@@ -54,7 +52,7 @@ namespace SC4CleanitolAvalonia.ViewModels {
         /// <summary>
         /// List of <see cref="Finding"/> containing extra properties for use in the UI.
         /// </summary>
-        public List<FindingDisplayItem> FindingDisplayItems { get; }
+        public List<ScriptFindingViewModel> ScriptFindings { get; }
 
         /// <summary>
         /// Opens the current package in sc4pac using a package URI built from the URL-encoded script name.

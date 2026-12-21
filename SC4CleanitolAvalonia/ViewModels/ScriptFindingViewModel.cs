@@ -7,13 +7,13 @@ namespace SC4CleanitolAvalonia.ViewModels {
     /// A wrapper for a <see cref="Finding"/> containing all the properties needed for display.
     /// </summary>
     /// <param name="finding"></param>
-    public partial class FindingDisplayItem(Finding finding) {
+    public partial class ScriptFindingViewModel(Finding finding) {
         public FindingSeverity Level { get; private set; } = finding.Severity;
         public string Icon {
             get {
                 return finding.Severity switch {
                     FindingSeverity.Output => "", //right-arrow
-                    FindingSeverity.Info => "\ue2ce",
+                    FindingSeverity.Info => "\ue2ce", //info
                     FindingSeverity.Warning => "\ue4e0", //warning
                     FindingSeverity.Error => "\ue412", //shield-warning
                     _ => "\ue31e",
@@ -33,8 +33,8 @@ namespace SC4CleanitolAvalonia.ViewModels {
         }
         public int FontSize {
             get {
-                return finding.Severity switch {
-                    FindingSeverity.Output => 24,
+                return finding.RuleType switch {
+                    ScriptRule.Type.Heading => 24,
                     _ => 14,
                 };
             }
@@ -42,14 +42,15 @@ namespace SC4CleanitolAvalonia.ViewModels {
 
         public TextDecorationCollection? TextDecor {
             get {
-                return finding.Severity switch {
-                    FindingSeverity.Output => TextDecorations.Underline,
+                return finding.RuleType switch {
+                    ScriptRule.Type.Heading => TextDecorations.Underline,
                     _ => null,
                 };
             }
         }
 
         public string Item { get; private set; } = Path.GetFileName(finding.Item);
+        public bool IsItemVisible { get; private set; } = !(finding.RuleType == ScriptRule.Type.Heading || finding.RuleType == ScriptRule.Type.Comment);
         public string Message { get; private set; } = finding.Message;
         //public Exception Error { get; private set; } = item.Error;
         public Link? Link { get; private set; } = finding.Link;
