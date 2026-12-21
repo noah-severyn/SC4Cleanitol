@@ -140,13 +140,11 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IPicker
 
     public ScanResult? ScanResults { get; private set; }
 
-    //public List<RunResult>? CleanitolResults { get; private set; }
+    public int CleanitolIssueCount => CleanitolResults.Sum(r => r.IssueCount);
 
-    //public List<RunResult>? RunResults { get; private set; }
+    public int DuplicatesIssueCount => Results.Sum(r => r.IssueCount);
 
-    public int CleanitolResultsCount => CleanitolResults.Sum(r => r.FilesToRemoveCount);
-
-    public int FilesToRemoveCount => Results.Sum(r => r.FilesToRemoveCount);
+    public int MigrationsIssueCount => MigrationResults.Sum(r => r.IssueCount);
 
     /// <summary>
     /// Checks for a newer Catalog database (if enabled) and offers to download it. <see cref="UserConfig.CatalogLastChecked"/> stores the update date of the catalog last downloaded.
@@ -333,10 +331,10 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IPicker
             await ScanPlugins();
         }
         CleanitolResults?.Clear();
-        OnPropertyChanged(nameof(CleanitolResultsCount));
+        OnPropertyChanged(nameof(CleanitolIssueCount));
         var results = await cleanitolService.RunAsync(CleanitolScriptPath);
         CleanitolResults?.Add(new ScriptResultViewModel(results.ScriptName, results.Findings));
-        OnPropertyChanged(nameof(CleanitolResultsCount));
+        OnPropertyChanged(nameof(CleanitolIssueCount));
     }
 
 
@@ -348,7 +346,7 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IPicker
     /// <remarks>The Cleanitol Engine can execute a collection of rules as if they were a script, so treat the set of files in an sc4pac package folder as a distinct Cleanitol script.</remarks>
     private async Task FindSc4pacDuplicates(List<string> foldersToScan) {
         Results.Clear();
-        OnPropertyChanged(nameof(FilesToRemoveCount));
+        OnPropertyChanged(nameof(DuplicatesIssueCount));
 
         //We first want to know what sc4pac packages are already installed to find any duplicates. Treat each package folder as a cleanitol script with its contents as the rules.
         var pkgFolders = new HashSet<string>();
@@ -371,7 +369,7 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IPicker
             bool hasSymlinkedDll = result.Findings.Any(f => f.MatchingFile is not null && new FileInfo(f.MatchingFile).Length == 0);
             if (!hasSymlinkedDll) {
                 Results.Add(new ScriptResultViewModel(pkg, result.Findings));
-                OnPropertyChanged(nameof(FilesToRemoveCount));
+                OnPropertyChanged(nameof(DuplicatesIssueCount));
             }
         }
     }
@@ -504,7 +502,7 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IPicker
 
         if (allMoved) {
             Results.Remove(result);
-            OnPropertyChanged(nameof(FilesToRemoveCount));
+            OnPropertyChanged(nameof(DuplicatesIssueCount));
         }
     }
 

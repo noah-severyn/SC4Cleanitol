@@ -8,6 +8,11 @@ using SC4CleanitolEngine;
 using Strings = SC4CleanitolAvalonia.Translations.Resources;
 
 namespace SC4CleanitolAvalonia.ViewModels {
+    /// <summary>
+    /// Represents the results of an executed script.
+    /// </summary>
+    /// <remarks>Contains script findings, issue and removal counts, and display information used by the
+    /// UI.</remarks>
     public partial class ScriptResultViewModel {
         [GeneratedRegex(@"^[a-z0-9-]+:[a-z0-9-]+$")]
         private static partial Regex Sc4pacPackageRegex();
@@ -18,7 +23,6 @@ namespace SC4CleanitolAvalonia.ViewModels {
             IssueCount = findings.Count(i => i.Severity >= FindingSeverity.Warning);
             IssueCountLabel = $"({IssueCount} {Strings.Files})";
             HasFindings = IssueCount > 0;
-            FilesToRemoveCount = findings.Count(f => f.Severity >= FindingSeverity.Warning && f.RuleType == ScriptRule.Type.Removal);
             IsSc4pacPackage = Sc4pacPackageRegex().IsMatch(scriptName);
             FindingDisplayItems = findings.Select(f => new FindingDisplayItem(f)).ToList();
         }
@@ -43,10 +47,6 @@ namespace SC4CleanitolAvalonia.ViewModels {
         /// Results that don't have any results are not shown in the window.
         /// </summary>
         public bool HasFindings { get; }
-        /// <summary>
-        /// Count of files found for removal.
-        /// </summary>
-        public int FilesToRemoveCount { get; }
         /// <summary>
         /// Returns whether the script name is in sc4pac package format of <c>group:name</c>.
         /// </summary>

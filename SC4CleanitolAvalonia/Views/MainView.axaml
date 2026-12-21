@@ -35,21 +35,21 @@
 						<StackPanel Orientation="Horizontal" Spacing="12">
 							<Label Classes="icon" Content="&#xeb7a;" />
 							<TextBlock VerticalAlignment="Center" Text="Cleanitol" />
-							<components:CountBadge Count="{Binding CleanitolResultsCount}" />
+							<components:CountBadge Count="{Binding CleanitolIssueCount}" />
 						</StackPanel>
 					</ListBoxItem>
 					<ListBoxItem Padding="12,10">
 						<StackPanel Orientation="Horizontal" Spacing="12">
 							<Label Classes="icon" Content="&#xe2d2;" />
 							<TextBlock VerticalAlignment="Center" Text="Duplicates" />
-							<components:CountBadge Count="{Binding FilesToRemoveCount}" />
+							<components:CountBadge Count="{Binding DuplicatesIssueCount}" />
 						</StackPanel>
 					</ListBoxItem>
 					<ListBoxItem Padding="12,10">
 						<StackPanel Orientation="Horizontal" Spacing="12">
 							<Label Classes="icon" Content="&#xe882;" />
 							<TextBlock VerticalAlignment="Center" Text="Migration" />
-							<components:CountBadge Count="{Binding MigrationResults.Count}" />
+							<components:CountBadge Count="{Binding MigrationsIssueCount}" />
 						</StackPanel>
 					</ListBoxItem>
 					<ListBoxItem Padding="12,10">
@@ -179,7 +179,7 @@
 					Margin="10"
 					RowDefinitions="Auto,*">
 					<StackPanel Grid.Row="0" Spacing="8">
-						<components:ExpanderHeader Icon="&#xeb7a;" Title="{Binding CleanitolScriptHeader}" Count="{Binding CleanitolResultsCount}" />
+						<components:ExpanderHeader Icon="&#xeb7a;" Title="{Binding CleanitolScriptHeader}" Count="{Binding CleanitolIssueCount}" />
 						<StackPanel Orientation="Vertical" Spacing="4">
 							<Label Content="{x:Static lang:Resources.SelectCleanitolScript}" />
 							<Grid ColumnDefinitions="*,Auto" ColumnSpacing="10"
@@ -213,7 +213,7 @@
 					Margin="10"
 					RowDefinitions="Auto,*">
 					<StackPanel Grid.Row="0" Spacing="8">
-						<components:ExpanderHeader Icon="&#xe2d2;" Title="{x:Static lang:Resources.DuplicateHeader}" Count="{Binding FilesToRemoveCount}" />
+						<components:ExpanderHeader Icon="&#xe2d2;" Title="{x:Static lang:Resources.DuplicateHeader}" Count="{Binding DuplicatesIssueCount}" />
 						<TextBlock TextWrapping="Wrap" IsVisible="{Binding ShowApplicationHelp}">
 							<Run Text="{x:Static lang:Resources.DuplicateHelpPhrase1}" />
 							<InlineUIContainer>
@@ -237,7 +237,7 @@
 					Margin="10"
 					RowDefinitions="Auto,*">
 					<StackPanel Grid.Row="0" Spacing="8">
-						<components:ExpanderHeader Icon="&#xe882;" Title="{x:Static lang:Resources.MigrationHeader}" Count="{Binding MigrationResults.Count}" />
+						<components:ExpanderHeader Icon="&#xe882;" Title="{x:Static lang:Resources.MigrationHeader}" Count="{Binding MigrationsIssueCount}" />
 						<StackPanel Orientation="Vertical" Spacing="4">
 							<TextBlock TextWrapping="Wrap"
 									   IsVisible="{Binding ShowApplicationHelp}"
@@ -253,7 +253,7 @@
 									   Text="{x:Static lang:Resources.MigrationInstructionsStep2}">
 							</TextBlock>
 							<Button x:Name="ExportModpack"
-									IsEnabled="{Binding !!MigrationResults.Count}"
+									IsEnabled="{Binding !!MigrationsIssueCount}"
 									Command="{Binding ExportPackagesToJsonCommand}"
 									Content="{x:Static lang:Resources.ExportModpack}" />
 						</StackPanel>
