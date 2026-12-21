@@ -110,13 +110,13 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IPicker
 
 
     [ObservableProperty]
-    public partial ObservableCollection<ScriptResult> CleanitolResults { get; set; } = [];
+    public partial ObservableCollection<ScriptResultViewModel> CleanitolResults { get; set; } = [];
 
     [ObservableProperty]
-    public partial ObservableCollection<ScriptResult> Results { get; set; } = [];
+    public partial ObservableCollection<ScriptResultViewModel> Results { get; set; } = [];
 
     [ObservableProperty]
-    public partial ObservableCollection<ScriptResult> MigrationResults { get; set; } = [];
+    public partial ObservableCollection<ScriptResultViewModel> MigrationResults { get; set; } = [];
 
     public string ScanProgress {
         get {
@@ -144,7 +144,7 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IPicker
 
     //public List<RunResult>? RunResults { get; private set; }
 
-    public int CleanitolResultsCount => CleanitolResults.Sum(r => r.Findings.Count);
+    public int CleanitolResultsCount => CleanitolResults.Sum(r => r.FilesToRemoveCount);
 
     public int FilesToRemoveCount => Results.Sum(r => r.FilesToRemoveCount);
 
@@ -335,7 +335,7 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IPicker
         CleanitolResults?.Clear();
         OnPropertyChanged(nameof(CleanitolResultsCount));
         var results = await cleanitolService.RunAsync(CleanitolScriptPath);
-        CleanitolResults?.Add(new ScriptResult(results.ScriptName, results.Findings));
+        CleanitolResults?.Add(new ScriptResultViewModel(results.ScriptName, results.Findings));
         OnPropertyChanged(nameof(CleanitolResultsCount));
     }
 
@@ -370,7 +370,7 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IPicker
             //Exclude all packages that have a finding with a file size of 0 bytes; these are symlinked DLLs installed by sc4pac, and are the only items installed by sc4pac outside of the standard folders
             bool hasSymlinkedDll = result.Findings.Any(f => f.MatchingFile is not null && new FileInfo(f.MatchingFile).Length == 0);
             if (!hasSymlinkedDll) {
-                Results.Add(new ScriptResult(pkg, result.Findings));
+                Results.Add(new ScriptResultViewModel(pkg, result.Findings));
                 OnPropertyChanged(nameof(FilesToRemoveCount));
             }
         }
@@ -424,7 +424,7 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IPicker
                 findings.Add(new Finding() { Severity = FindingSeverity.Warning, RuleType = ScriptRule.Type.Removal, Script = pkg.Key, Item = val.FileName, MatchingFile = val.FilePath, Message = Strings.FoundIn + " " + val.FilePath});
             }
 
-            MigrationResults.Add(new ScriptResult(pkg.Key, findings));
+            MigrationResults.Add(new ScriptResultViewModel(pkg.Key, findings));
         }
     }
 
@@ -475,7 +475,7 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IPicker
     /// </summary>
     /// <param name="result">The script result containing file removal findings to process.</param>
     [RelayCommand]
-    public void CleanUpFiles(ScriptResult result) {
+    public void CleanUpFiles(ScriptResultViewModel result) {
         bool allMoved = true;
         foreach (var finding in result.Findings) {
             if (finding.RuleType == ScriptRule.Type.Removal && finding.MatchingFile is not null) {
@@ -528,106 +528,8 @@ internal partial class MainViewModel(ICleanitolService cleanitolService, IPicker
         return null;
     }
 
-    public partial class ScriptResult {
-        [GeneratedRegex(@"^[a-z0-9-]+:[a-z0-9-]+$")]
-        private static partial Regex Sc4pacPackageRegex();
 
-        public ScriptResult(string scriptName, IEnumerable<Finding> findings) {
-            ScriptName = scriptName;
-            Findings = findings.ToList();
-            IssueCount = findings.Count(i => i.Severity >= FindingSeverity.Warning);
-            IssueCountLabel = $"({IssueCount} {Strings.Files})";
-            HasFindings = IssueCount > 0;
-            FilesToRemoveCount = findings.Count(f => f.Severity >= FindingSeverity.Warning && f.RuleType == ScriptRule.Type.Removal);
-            IsSc4pacPackage = Sc4pacPackageRegex().IsMatch(scriptName);
-            FindingDisplayItems = findings.Select(f => new FindingDisplayItem(f)).ToList();
-        }
-
-        /// <summary>
-        /// Name of script run - either the Cleanitol file name or a sc4pac package.
-        /// </summary>
-        public string ScriptName { get; }
-        /// <summary>
-        /// All findings resulting from the executed script.
-        /// </summary>
-        public List<Finding> Findings { get; }
-        /// <summary>
-        /// Number of findings at warning level or higher. These indicate an action needs to be taken.
-        /// </summary>
-        public int IssueCount { get; }
-        /// <summary>
-        /// Display string for <see cref="IssueCount"/>.
-        /// </summary>
-        public string IssueCountLabel { get; }
-        /// <summary>
-        /// Results that don't have any results are not shown in the window.
-        /// </summary>
-        public bool HasFindings { get; }
-        /// <summary>
-        /// Count of files found for removal.
-        /// </summary>
-        public int FilesToRemoveCount { get; }
-        /// <summary>
-        /// Returns whether the script name is in sc4pac package format of <c>group:name</c>.
-        /// </summary>
-        public bool IsSc4pacPackage { get; }
-        /// <summary>
-        /// List of <see cref="Finding"/> containing extra properties for use in the UI.
-        /// </summary>
-        public List<FindingDisplayItem> FindingDisplayItems { get; }
-
-        /// <summary>
-        /// Opens the current package in sc4pac using a package URI built from the URL-encoded script name.
-        /// </summary>
-        [RelayCommand]
-        public void OpenPackageInSc4pac() {
-            //A package link looks like: sc4pac:///package?pkg=b62%3Asafeway-60s-retro-grocery
-            string uri = "sc4pac:///package?pkg=" + HttpUtility.UrlEncode(ScriptName);
-            try {
-                OpenUrl(uri);
-            }
-            catch (Exception) {
-                throw;
-            }
-        }
-
-        /// <summary>
-        /// A wrapper for a <see cref="Finding"/> containing all the properties needed for display.
-        /// </summary>
-        /// <param name="finding"></param>
-        public partial class FindingDisplayItem(Finding finding) {
-            public FindingSeverity Level { get; private set; } = finding.Severity;
-            public string Icon {
-                get {
-                    return finding.Severity switch {
-                        FindingSeverity.Output => "\ue06c",
-                        FindingSeverity.Info => "\ue2ce",
-                        FindingSeverity.Warning => "\uee44",
-                        FindingSeverity.Error => "\ue7fc",
-                        _ => "\ue31e",
-                    };
-                }
-            }
-            public IImmutableSolidColorBrush IconColor {
-                get {
-                    return finding.Severity switch {
-                        FindingSeverity.Output => Brushes.Green,
-                        FindingSeverity.Info => Brushes.SteelBlue,
-                        FindingSeverity.Warning => Brushes.Tomato,
-                        FindingSeverity.Error => Brushes.Crimson,
-                        _ => Brushes.Black,
-                    };
-                }
-            }
-            public string Item { get; private set; } = Path.GetFileName(finding.Item);
-            public string Message { get; private set; } = finding.Message;
-            //public Exception Error { get; private set; } = item.Error;
-            public Link? Link { get; private set; } = finding.Link;
-        }
-    }
-
-
-    private static void OpenUrl(string url) {
+    internal static void OpenUrl(string url) {
         Process.Start(new ProcessStartInfo {
             FileName = url,
             UseShellExecute = true

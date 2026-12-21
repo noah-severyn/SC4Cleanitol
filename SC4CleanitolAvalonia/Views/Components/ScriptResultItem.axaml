@@ -6,7 +6,7 @@
 			 xmlns:lang="using:SC4CleanitolAvalonia.Translations"
 			 mc:Ignorable="d"
 			 x:Class="SC4CleanitolAvalonia.Views.Components.ScriptResultItem"
-			 x:DataType="vm:MainViewModel+ScriptResult"
+			 x:DataType="vm:ScriptResultViewModel"
 			 d:DataContext="{x:Static vm:DesignData.ScriptResult}"
 			 d:DesignWidth="800" d:DesignHeight="200">
 	<Expander HorizontalAlignment="Stretch" VerticalAlignment="Top" IsVisible="{Binding HasFindings}">

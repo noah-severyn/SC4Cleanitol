@@ -11,7 +11,7 @@ internal static class DesignData {
     /// <summary>
     /// Multiple results, for previewing the full list in <c>MainView</c>.
     /// </summary>
-    public static IReadOnlyList<MainViewModel.ScriptResult> ScriptResults { get; } = [
+    public static IReadOnlyList<ScriptResultViewModel> ScriptResults { get; } = [
         new("nam-team:network-addon-mod", [
             new Finding { Severity = FindingSeverity.Warning, Script = "nam-team:network-addon-mod", Item = "NetworkAddonMod_Locale_pt.dat", Message = "was found in C:\\Plugins\\075-my-plugins\\NAM\\@4^1 Core\\locale" },
             new Finding { Severity = FindingSeverity.Warning, Script = "nam-team:network-addon-mod", Item = "NetworkAddonMod_Locale_de.dat", Message = "was found in C:\\Plugins\\075-my-plugins\\NAM\\@4^1 Core\\locale" },
@@ -27,5 +27,5 @@ internal static class DesignData {
     /// <summary>
     /// Single result, for previewing a <c>ScriptResultItem</c>.
     /// </summary>
-    public static MainViewModel.ScriptResult ScriptResult { get; } = ScriptResults[0];
+    public static ScriptResultViewModel ScriptResult { get; } = ScriptResults[0];
 }
