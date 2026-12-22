@@ -1,0 +1,8 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="SC4CleanitolAvalonia.Views.Components.CountBadge"
+             x:Name="Root">
+    <Border Background="#990000" CornerRadius="10" MinWidth="20" Height="20" Padding="4,0" VerticalAlignment="Center" IsVisible="{Binding Count, ElementName=Root, Converter={x:Static ObjectConverters.IsNotNull}}">
+        <TextBlock Text="{Binding Count, ElementName=Root}" Foreground="White" FontSize="12" FontWeight="Light" HorizontalAlignment="Center" VerticalAlignment="Center" />
+    </Border>
+</UserControl>

@@ -1,0 +1,35 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <!--If you are willing to use Windows/MacOS native APIs you will need to create 3 projects.
+    One for Windows with net8.0-windows TFM, one for MacOS with net8.0-macos and one with net8.0 TFM for Linux.-->
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+	  <LangVersion>latest</LangVersion>
+	  <Title>SC4Cleanitol</Title>
+	  <Company />
+	  <Authors>Noah Severyn</Authors>
+	  <Copyright>2027</Copyright>
+	  <PackageProjectUrl>https://github.com/noah-severyn/SC4Cleanitol</PackageProjectUrl>
+	  <RepositoryUrl>https://github.com/noah-severyn/SC4Cleanitol</RepositoryUrl>
+	  <PackageReadmeFile>README.md</PackageReadmeFile>
+	  <NeutralLanguage>en-US</NeutralLanguage>
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Desktop" Version="12.1.6" />
+  </ItemGroup>
+
+	<ItemGroup>
+		<None Include="..\README.md">
+			<Pack>True</Pack>
+			<PackagePath>\</PackagePath>
+		</None>
+	</ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SC4CleanitolAvalonia\SC4CleanitolAvalonia.csproj" />
+    <ProjectReference Include="..\SC4CleanitolEngine\SC4CleanitolEngine.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,274 @@
+<UserControl
+	x:Class="SC4CleanitolAvalonia.Views.MainView"
+	xmlns="https://github.com/avaloniaui"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+	xmlns:engine="clr-namespace:SC4CleanitolEngine;assembly=SC4CleanitolEngine"
+	xmlns:lang="using:SC4CleanitolAvalonia.Translations"
+	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+	xmlns:vm="clr-namespace:SC4CleanitolAvalonia.ViewModels"
+	xmlns:components="clr-namespace:SC4CleanitolAvalonia.Views.Components"
+	d:DesignHeight="800"
+	d:DesignWidth="1200"
+	x:DataType="vm:MainViewModel"
+	mc:Ignorable="d">
+	<Design.DataContext>
+		<!--
+		This only sets the DataContext for the previewer in an IDE,
+		to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs)
+		-->
+		<vm:MainViewModel />
+	</Design.DataContext>
+
+	<SplitView IsPaneOpen="True" OpenPaneLength="240" CompactPaneLength="48" DisplayMode="Inline" PaneBackground="#F4F4F4">
+		<SplitView.Pane>
+			<StackPanel Margin="8" Spacing="8">
+				<TextBlock Margin="12,10,12,16" FontSize="20" FontWeight="SemiBold" Text="SC4Cleanitol" />
+				<ListBox SelectedIndex="{Binding SelectedSectionIndex}">
+					<ListBoxItem Padding="12,10">
+						<StackPanel Orientation="Horizontal" Spacing="12">
+							<Label Classes="icon" Content="&#xe270;" />
+							<TextBlock VerticalAlignment="Center" Text="Configuration" />
+						</StackPanel>
+					</ListBoxItem>
+					<ListBoxItem Padding="12,10">
+						<StackPanel Orientation="Horizontal" Spacing="12">
+							<Label Classes="icon" Content="&#xeb7a;" />
+							<TextBlock VerticalAlignment="Center" Text="Cleanitol" />
+							<components:CountBadge Count="{Binding CleanitolIssueCount}" />
+						</StackPanel>
+					</ListBoxItem>
+					<ListBoxItem Padding="12,10">
+						<StackPanel Orientation="Horizontal" Spacing="12">
+							<Label Classes="icon" Content="&#xe2d2;" />
+							<TextBlock VerticalAlignment="Center" Text="Duplicates" />
+							<components:CountBadge Count="{Binding DuplicatesIssueCount}" />
+						</StackPanel>
+					</ListBoxItem>
+					<ListBoxItem Padding="12,10">
+						<StackPanel Orientation="Horizontal" Spacing="12">
+							<Label Classes="icon" Content="&#xe882;" />
+							<TextBlock VerticalAlignment="Center" Text="Migration" />
+							<components:CountBadge Count="{Binding MigrationsIssueCount}" />
+						</StackPanel>
+					</ListBoxItem>
+					<ListBoxItem Padding="12,10">
+						<StackPanel Orientation="Horizontal" Spacing="12">
+							<Label Classes="icon" Content="&#xec54;" />
+							<TextBlock VerticalAlignment="Center" Text="Cleanup" />
+						</StackPanel>
+					</ListBoxItem>
+					<ListBoxItem Padding="12,10">
+						<StackPanel Orientation="Horizontal" Spacing="12">
+							<Label Classes="icon" Content="&#xe3e8;" />
+							<TextBlock VerticalAlignment="Center" Text="About" />
+						</StackPanel>
+					</ListBoxItem>
+				</ListBox>
+			</StackPanel>
+		</SplitView.Pane>
+		<SplitView.Content>
+			<Grid Margin="10" RowDefinitions="Auto,*">
+				<StackPanel
+					Grid.Row="0"
+					Margin="10"
+					Orientation="Horizontal"
+					Spacing="10">
+					<Button x:Name="ScanPlugins"
+							Command="{Binding ScanPluginsCommand}"
+							Content="{x:Static lang:Resources.ScanPlugins}" />
+					<StackPanel>
+						<TextBlock x:Name="ScanState" Text="{Binding ScanProgress}" />
+						<ProgressBar x:Name="ScanProgress"
+									 Maximum="{Binding FilesTotal}"
+									 Value="{Binding FilesProcessed}" />
+					</StackPanel>
+
+					<TextBlock x:Name="ScanTime"
+							   VerticalAlignment="Center"
+							   Text="{Binding LastScanned}" />
+				</StackPanel>
+
+				<!--  Configuration  -->
+				<StackPanel
+					Grid.Row="1"
+					IsVisible="{Binding IsConfigurationSelected}"
+					Margin="10"
+					Spacing="8">
+					<components:ExpanderHeader Icon="&#xe270;" Title="Configuration" />
+					<StackPanel Orientation="Vertical" Spacing="4">
+
+						<Label Content="{x:Static lang:Resources.ConfigUserPlugins}" />
+						<Grid
+							Margin="0,0,0,10"
+							ColumnDefinitions="*,Auto"
+							ColumnSpacing="10">
+							<TextBox x:Name="UserPluginsPath"
+									 Grid.Column="0"
+									 FontFamily="Consolas, Courier New, monospace"
+									 Text="{Binding UserPluginsPath}" />
+							<Button x:Name="ChooseUserPluginsPath"
+									Grid.Column="1"
+									Command="{Binding ChooseUserPluginsFolderCommand}"
+									ToolTip.Tip="{x:Static lang:Resources.OpenFolderPicker}">
+								<StackPanel Orientation="Horizontal">
+									<Label Classes="icon" Content="&#xe258;" />
+								</StackPanel>
+							</Button>
+						</Grid>
+
+						<Label Content="{x:Static lang:Resources.ConfigSystemPlugins}" />
+						<Grid ColumnDefinitions="*,Auto" ColumnSpacing="10"
+							  Margin="0,0,0,10">
+							<TextBox x:Name="SystemPluginsPath"
+									 Grid.Column="0"
+									 FontFamily="Consolas, Courier New, monospace"
+									 Text="{Binding SystemPluginsPath}" />
+							<Button x:Name="ChooseSystemPluginsPath"
+									Grid.Column="1"
+									Command="{Binding ChooseSystemPluginsFolderCommand}"
+									ToolTip.Tip="{x:Static lang:Resources.OpenFolderPicker}">
+								<StackPanel Orientation="Horizontal">
+									<Label Classes="icon" Content="&#xe258;" />
+								</StackPanel>
+							</Button>
+						</Grid>
+
+						<Label Content="{x:Static lang:Resources.ConfigCleanitolBackupPath}" />
+						<Grid
+							Margin="0,0,0,10"
+							ColumnDefinitions="*,Auto"
+							ColumnSpacing="10">
+							<TextBox x:Name="BackupPath"
+									 Grid.Column="0"
+									 FontFamily="Consolas, Courier New, monospace"
+									 Text="{Binding BackupPath}" />
+							<Button x:Name="ChooseBackupPath"
+									Grid.Column="1"
+									Command="{Binding ChooseBackupFolderCommand}"
+									ToolTip.Tip="{x:Static lang:Resources.OpenFolderPicker}">
+								<StackPanel Orientation="Horizontal">
+									<Label Classes="icon" Content="&#xe258;" />
+								</StackPanel>
+							</Button>
+						</Grid>
+
+						<Label Content="{x:Static lang:Resources.ConfigAdditionalFolders}" />
+						<TextBox
+							MinHeight="60"
+							Margin="0,0,0,10"
+							AcceptsReturn="True"
+							FontFamily="Consolas, Courier New, monospace"
+							Text="{Binding AdditionalFoldersText}"
+							TextWrapping="NoWrap" />
+
+						<CheckBox x:Name="CheckForCatalogUpdates"
+								  Content="{x:Static lang:Resources.ConfigCheckForCatalogUpdates}"
+								  IsChecked="{Binding CheckForCatalogUpdates}" />
+
+						<CheckBox x:Name="ShowApplicationHelp"
+								  Content="{x:Static lang:Resources.ConfigShowApplicationHelp}"
+								  IsChecked="{Binding ShowApplicationHelp}" />
+					</StackPanel>
+				</StackPanel>
+
+				<!-- Cleanitol scripts -->
+				<Grid
+					Grid.Row="1"
+					IsVisible="{Binding IsCleanitolSelected}"
+					Margin="10"
+					RowDefinitions="Auto,*">
+					<StackPanel Grid.Row="0" Spacing="8">
+						<components:ExpanderHeader Icon="&#xeb7a;" Title="{Binding CleanitolScriptHeader}" Count="{Binding CleanitolIssueCount}" />
+						<StackPanel Orientation="Vertical" Spacing="4">
+							<Label Content="{x:Static lang:Resources.SelectCleanitolScript}" />
+							<Grid ColumnDefinitions="*,Auto" ColumnSpacing="10"
+								  Margin="0,0,0,10">
+								<TextBox x:Name="CleanitolScriptPath"
+										 Grid.Column="0"
+										 FontFamily="Consolas, Courier New, monospace"
+										 Text="{Binding CleanitolScriptPath}" />
+								<Button x:Name="ChooseCleanitolScriptPath"
+										Grid.Column="1"
+										Command="{Binding ChooseCleanitolScriptPathCommand}"
+										ToolTip.Tip="{x:Static lang:Resources.OpenFolderPicker}">
+									<StackPanel Orientation="Horizontal">
+										<Label Classes="icon" Content="&#xe258;" />
+									</StackPanel>
+								</Button>
+							</Grid>
+							<Button x:Name="RunCleanitol"
+									IsEnabled="{Binding !!CleanitolScriptPath}"
+									Command="{Binding RunCleanitolScriptCommand}"
+									Content="{x:Static lang:Resources.RunCleanitolScript}" />
+						</StackPanel>
+					</StackPanel>
+					<components:ScriptResultCollection Grid.Row="1" Margin="0,8,0,8" ItemsSource="{Binding CleanitolResults}" />
+				</Grid>
+
+				<!--  Duplicates with sc4pac  -->
+				<Grid
+					Grid.Row="1"
+					IsVisible="{Binding IsDuplicatesSelected}"
+					Margin="10"
+					RowDefinitions="Auto,*">
+					<StackPanel Grid.Row="0" Spacing="8">
+						<components:ExpanderHeader Icon="&#xe2d2;" Title="{x:Static lang:Resources.DuplicateHeader}" Count="{Binding DuplicatesIssueCount}" />
+						<TextBlock TextWrapping="Wrap" IsVisible="{Binding ShowApplicationHelp}">
+							<Run Text="{x:Static lang:Resources.DuplicateHelpPhrase1}" />
+							<InlineUIContainer>
+								<Button
+									Classes="link"
+									Command="{Binding OpenBackupFolderCommand}"
+									ToolTip.Tip="{x:Static lang:Resources.OpenFolderPicker}">
+									<TextBlock Text="{Binding BackupPath}" />
+								</Button>
+							</InlineUIContainer>
+							<Run Text="{x:Static lang:Resources.DuplicateHelpPhrase2}" />
+						</TextBlock>
+					</StackPanel>
+					<components:ScriptResultCollection Grid.Row="1" Margin="0,8,0,8" ItemsSource="{Binding Results}" />
+				</Grid>
+
+				<!--- Items that can be migrated to sc4pac -->
+				<Grid
+					Grid.Row="1"
+					IsVisible="{Binding IsMigrationSelected}"
+					Margin="10"
+					RowDefinitions="Auto,*">
+					<StackPanel Grid.Row="0" Spacing="8">
+						<components:ExpanderHeader Icon="&#xe882;" Title="{x:Static lang:Resources.MigrationHeader}" Count="{Binding MigrationsIssueCount}" />
+						<StackPanel Orientation="Vertical" Spacing="4">
+							<TextBlock TextWrapping="Wrap"
+									   IsVisible="{Binding ShowApplicationHelp}"
+									   Text="{x:Static lang:Resources.MigrationInstructions}">
+							</TextBlock>
+							<TextBlock TextWrapping="Wrap"
+									   IsVisible="{Binding ShowApplicationHelp}"
+									   Padding="0,0,0,4"
+									   Text="{x:Static lang:Resources.MigrationInstructionsStep1}">
+							</TextBlock>
+							<TextBlock TextWrapping="Wrap"
+									   IsVisible="{Binding ShowApplicationHelp}"
+									   Text="{x:Static lang:Resources.MigrationInstructionsStep2}">
+							</TextBlock>
+							<Button x:Name="ExportModpack"
+									IsEnabled="{Binding !!MigrationsIssueCount}"
+									Command="{Binding ExportPackagesToJsonCommand}"
+									Content="{x:Static lang:Resources.ExportModpack}" />
+						</StackPanel>
+					</StackPanel>
+					<components:ScriptResultCollection Grid.Row="1" Margin="0,8,0,8" ItemsSource="{Binding MigrationResults}" />
+				</Grid>
+
+				<!--- Final cleanup -->
+				<StackPanel
+					Grid.Row="1"
+					IsVisible="{Binding IsCleanupSelected}"
+					Margin="10">
+					<components:ExpanderHeader Icon="&#xec54;" Title="{x:Static lang:Resources.CleanupHeader}" />
+				</StackPanel>
+			</Grid>
+		</SplitView.Content>
+	</SplitView>
+</UserControl>

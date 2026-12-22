@@ -1,0 +1,23 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+	    xmlns:lang="using:SC4CleanitolAvalonia.Translations"
+        mc:Ignorable="d"
+        x:Class="SC4CleanitolAvalonia.Views.DbUpdateWindow"
+        Width="400" Height="200"
+        WindowStartupLocation="CenterOwner"
+        Title="{x:Static lang:Resources.DatabaseMissingTitle}">
+
+    <StackPanel Margin="20" Spacing="16">
+        <TextBlock Name="PrimaryMessageText" Text="{x:Static lang:Resources.DatabaseMissingMessage}" TextWrapping="Wrap" TextAlignment="Center" />
+        <TextBlock Name="SecondaryMessageText" Text="{x:Static lang:Resources.DatabaseMissingExplanation}"
+                   FontSize="12"
+                   TextAlignment="Center"
+                   TextWrapping="Wrap" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" >
+            <Button Content="{x:Static lang:Resources.No}" Click="OnNoClick" Width="60" HorizontalContentAlignment="Center" />
+            <Button Content="{x:Static lang:Resources.Yes}" Click="OnYesClick" Width="60" HorizontalContentAlignment="Center" Classes="accent" />
+        </StackPanel>
+    </StackPanel>
+</Window>

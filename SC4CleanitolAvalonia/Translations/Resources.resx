@@ -1,0 +1,194 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+
+<root>
+	<xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+		<xsd:element name="root" msdata:IsDataSet="true">
+		</xsd:element>
+	</xsd:schema>
+	<resheader name="resmimetype">
+		<value>text/microsoft-resx</value>
+	</resheader>
+	<resheader name="version">
+		<value>1.3</value>
+	</resheader>
+	<resheader name="reader">
+		<value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+	</resheader>
+	<resheader name="writer">
+		<value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+	</resheader>
+	
+
+	<!-- General phrases -->
+	<data name="Yes" xml:space="preserve">
+		<value>Yes</value>
+	</data>
+	<data name="No" xml:space="preserve">
+		<value>No</value>
+	</data>
+	<data name="NoneSelected" xml:space="preserve">
+		<value>None selected</value>
+	</data>
+	
+	
+	<!-- Main window: configuration -->
+	<data name="ConfigUserPlugins" xml:space="preserve">
+        <value>User plugins folder. This is the folder in your My Documents (or equivalent).</value>
+    </data>
+	<data name="ConfigSystemPlugins" xml:space="preserve">
+        <value>System plugins folder. This is the folder your game install location.</value>
+    </data>
+	<data name="ConfigCleanitolBackupPath" xml:space="preserve">
+        <value>Cleanitol backup path. Location where files are moved to.</value>
+    </data>
+	<data name="ConfigAdditionalFolders" xml:space="preserve">
+		<value>Add additional folders to scan. Include one folder path per line.</value>
+	</data>
+	<data name="ConfigCheckForCatalogUpdates" xml:space="preserve">
+		<value>Check for SC4 Prop Texture Catalog database updates on application startup. Used to identify files contained in sc4pac packages.</value>
+	</data>
+	<data name="ConfigShowApplicationHelp" xml:space="preserve">
+		<value>Show help text within the application.</value>
+	</data>
+	
+	<data name="SelectUserPluginsLocation" xml:space="preserve">
+		<value>Select user plugins folder location</value>
+	</data>
+	<data name="SelectSystemPluginsLocation" xml:space="preserve">
+		<value>Select system plugins folder location</value>
+	</data>
+	<data name="SelectBackupFolderLocation" xml:space="preserve">
+		<value>Select backup folder location</value>
+	</data>
+	<data name="InvalidFolderTitle" xml:space="preserve">
+		<value>Invalid Folder Paths</value>
+	</data>
+	<data name="InvalidFolderMessage" xml:space="preserve">
+		<value>The following folders were not found. Do you want to create them?</value>
+	</data>
+	<data name="OpenFolderPicker" xml:space="preserve">
+		<value>Open folder picker</value>
+	</data>
+	
+	
+	<!-- Main window: scan status -->
+	<data name="ScanPlugins" xml:space="preserve">
+		<value>Scan Plugins</value>
+	</data>
+	<data name="LastScanned" xml:space="preserve">
+		<value>Last scanned:</value>
+	</data>
+	<data name="ScanProgress" xml:space="preserve">
+		<value>Scanning {0} / {1} files</value>
+	</data>
+	<data name="ScanCompleted" xml:space="preserve">
+		<value>Scanned {0} / {1} files</value>
+	</data>
+	<data name="ChecksumWithChanges" xml:space="preserve">
+		<value>Changes detected since last scan.</value>
+	</data>
+	<data name="ChecksumNoChanges" xml:space="preserve">
+		<value>No changes detected since last scan.</value>
+	</data>
+	
+	
+	<!-- Main window: cleanitol scripts -->
+	<data name="SelectCleanitolScript" xml:space="preserve">
+		<value>Select a Cleanitol script</value>
+	</data>
+	<data name="RunCleanitolScript" xml:space="preserve">
+		<value>Run Cleanitol script</value>
+	</data>
+	<data name="CleanitolHeader" xml:space="preserve">
+		<value>Cleanitol Script</value>
+	</data>
+	
+	
+	<!-- Main window: step 1 - duplicates with sc4pac -->
+	<data name="DuplicateHeader" xml:space="preserve">
+		<value>1:  Duplicates with installed sc4pac packages</value>
+	</data>
+	<data name="DuplicateHelpPhrase1" xml:space="preserve">
+		<value>These files are duplicated with a package you have already installed in sc4pac. Files are moved to </value>
+	</data>
+	<data name="DuplicateHelpPhrase2" xml:space="preserve">
+		<value>, preserving the folder structure. To undo these changes, run undo.bat or copy these files back into Plugins.</value>
+	</data>
+
+	
+	<!-- Main window: step 2 - migration items for sc4pac -->
+	<data name="MigrationHeader" xml:space="preserve">
+		<value>2:  Packages that can be migrated to sc4pac</value>
+	</data>
+	<data name="MigrationInstructions" xml:space="preserve">
+		<value>These files were installed manually and can be migrated to a sc4pac package. Choose to install these packages manually one by one or all together in a batch.</value>
+	</data>
+	<data name="MigrationInstructionsStep1" xml:space="preserve">
+		<value>1. Manually: Open each item in sc4pac using the package icon, star it in sc4pac, then clean up the files here.</value>
+	</data>
+	<data name="MigrationInstructionsStep2" xml:space="preserve">
+		<value>2. Batch: Export your modpack, then clean up files here. Import the modpack in sc4pac from My Plugins → Import → Open JSON file.</value>
+	</data>
+	<data name="ExportModpack" xml:space="preserve">
+		<value>Export JSON Modpack</value>
+	</data>
+
+
+	<!-- Main window: step 3 - clean up files -->
+	<data name="CleanupHeader" xml:space="preserve">
+		<value>3:  Cleanup of non-sc4pac items</value>
+	</data>
+	
+
+	<!-- Component: script result -->
+	<data name="CopyPackageToClipboardTooltip" xml:space="preserve">
+		<value>Copy package name to clipboard</value>
+	</data>
+	<data name="OpenPackageInSc4pacTooltip" xml:space="preserve">
+		<value>Open package in sc4pac</value>
+	</data>
+	<data name="CleanUpFilesTooltip" xml:space="preserve">
+		<value>Clean up files</value>
+	</data>
+	<data name="FoundIn" xml:space="preserve">
+		<value>was found in</value>
+	</data>
+	<data name="Files" xml:space="preserve">
+		<value>files</value>
+	</data>
+
+	<!-- Database fetch dialog -->
+	<data name="DatabaseMissingTitle" xml:space="preserve">
+		<value>Catalog Database Missing</value>
+	</data>
+	<data name="DatabaseMissingMessage" xml:space="preserve">
+		<value>The SC4 Prop Texture Catalog database has not been downloaded yet. Download it now?</value>
+	</data>
+	<data name="DatabaseMissingExplanation" xml:space="preserve">
+		<value>The database is required to identify which files are included in sc4pac packages, enabling this application to identify installed content that can be migrated to sc4pac packages.</value>
+	</data>
+
+	<data name="DatabaseUpdateTitle" xml:space="preserve">
+		<value>Catalog Database Update Available</value>
+	</data>
+	<data name="DatabaseUpdateMessage" xml:space="preserve">
+		<value>A newer SC4 Prop Texture Catalog database is available. Download it now?</value>
+	</data>
+	<data name="DatabaseUpdateExplanation" xml:space="preserve">
+		<value>Database last downloaded: {0}.
+		Latest Database update: {1}.</value>
+	</data>
+	
+	<data name="DatabaseDownloadSuccessTitle" xml:space="preserve">
+		<value>Catalog Downloaded</value>
+	</data>
+	<data name="DatabaseDownloadSuccessMessage" xml:space="preserve">
+		<value>The Catalog database was downloaded successfully.</value>
+	</data>
+	<data name="DatabaseDownloadFailedTitle" xml:space="preserve">
+		<value>Catalog Download Failed</value>
+	</data>
+	<data name="DatabaseDownloadFailedMessage" xml:space="preserve">
+		<value>Could not download the Catalog:</value>
+	</data>
+</root>
