@@ -106,15 +106,15 @@ namespace SC4CleanitolEngine {
         /// </summary>
         Output,
         /// <summary>
-        /// Describes the evaluation if no action was taken.
+        /// A rule result where no action needs to be taken.
         /// </summary>
         Info,
         /// <summary>
-        /// Describes the evaluation of a recommended or important user action.
+        /// A rule result where an action needs to be taken.
         /// </summary>
         Warning,
         /// <summary>
-        /// Describes the evaluation of a user action that *must* be taken.
+        /// An invalid rule or a rule resulting in an exception.
         /// </summary>
         Error,
     }

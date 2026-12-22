@@ -52,6 +52,8 @@ namespace SC4CleanitolEngine {
             _backupFolder = backupFolder;
         }
 
+
+
         /// <summary>
         /// Parse the specified folders to generate an internal index of files and optionally, TGIs. Required before any other actions may be taken.
         /// </summary>
@@ -105,9 +107,12 @@ namespace SC4CleanitolEngine {
             return _scan;
         }
 
+
+
         /// <summary>
         /// Process a collection of rules as if they were a script.
         /// </summary>
+        /// <exception cref="InvalidOperationException">The scan has not been completed.</exception>
         internal RunResult Run(string scriptName, IEnumerable<string> rules, bool ignoreSc4pac = true) {
             if (_scan is null) {
                 throw new InvalidOperationException("Scan must be completed before running a script.");
@@ -239,7 +244,7 @@ namespace SC4CleanitolEngine {
                         RuleType = type,
                         Script = scriptName,
                         Item = rule,
-                        Message = rule.TrimStart('#')
+                        Message = rule.TrimStart('>').TrimStart('#')
                     });
                     break;
 
@@ -348,7 +353,7 @@ namespace SC4CleanitolEngine {
                 } else {
                     //_dependenciesMissing++;
                     return new Finding() {
-                        Severity = FindingSeverity.Error,
+                        Severity = FindingSeverity.Warning,
                         RuleType = ScriptRule.Type.Dependency,
                         Script = scriptName,
                         Item = dr.SearchItem,
@@ -369,7 +374,7 @@ namespace SC4CleanitolEngine {
                 } else if (isConditionalFound && !isItemFound) {
                     //_dependenciesMissing++;
                     return new Finding() {
-                        Severity = FindingSeverity.Error,
+                        Severity = FindingSeverity.Warning,
                         RuleType = ScriptRule.Type.ConditionalDependency,
                         Script = scriptName,
                         Item = dr.SearchItem,
@@ -396,6 +401,8 @@ namespace SC4CleanitolEngine {
                 }
             }
         }
+
+
 
         /// <summary>
         /// Move the files requested for removal to <see cref="_backupFolder"/> and create the html summary document and undo batch script. 

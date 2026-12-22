@@ -67,6 +67,7 @@
 						<Label
 							Grid.Column="0"
 							Padding="0"
+							IsVisible="{Binding IconIsVisible}"
 							VerticalAlignment="Center"
 							Classes="icon"
 							Content="{Binding Icon}"
@@ -75,9 +76,10 @@
 						<!--  Item (filename / rule)  -->
 						<SelectableTextBlock
 							Grid.Column="1"
-							IsVisible="{Binding IsItemVisible}"
+							IsVisible="{Binding ItemIsVisible}"
 							VerticalAlignment="Center"
 							FontFamily="Consolas, Courier New, monospace"
+							Foreground="{Binding ItemColor}"
 							Text="{Binding Item}" />
 
 						<!--  Message  -->
@@ -85,7 +87,9 @@
 							Grid.Column="2"
 							VerticalAlignment="Center"
 							FontSize="{Binding FontSize}"
-							TextDecorations="{Binding TextDecor}"
+							Padding="{Binding Padding}"
+							TextDecorations="{Binding MessageTextDecor}"
+							Foreground="{Binding MessageColor}"
 							Text="{Binding Message}"
 							TextWrapping="Wrap" />
 
